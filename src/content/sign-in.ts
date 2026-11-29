@@ -55,6 +55,8 @@ export const register = {
   lastName: { label: 'Surname', placeholder: 'Smith' },
   confirm: { label: 'Confirm password', placeholder: 'Type it again' },
   password: { label: 'Password', placeholder: 'At least 8 characters' },
+  /** The agreement checkbox before "Create account": its words around the two links (which open in a new tab). */
+  terms: { before: 'I agree to Ditto’s', terms: 'Terms of Service', and: 'and', privacy: 'Privacy Policy', after: '.' },
   submit: 'Create account',
   submitting: 'Creating account…',
   haveAccount: 'Already have an account?',
@@ -69,6 +71,7 @@ export const errors = {
   confirm: 'Passwords don’t match',
   match: 'Passwords match',
   code: 'Enter the 6-digit code from the email',
+  terms: 'Agree to the Terms of Service and Privacy Policy to continue',
 };
 
 export const PASSWORD_MIN = 8;

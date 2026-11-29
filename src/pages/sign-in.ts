@@ -107,6 +107,14 @@ function render() {
           ${field('register-email', 'email', form.email.label, form.email.placeholder, 'email', 'inputmode="email" autocomplete="email" required')}
           ${field('register-password', 'password', register.password.label, register.password.placeholder, 'password', `autocomplete="new-password" required minlength="${PASSWORD_MIN}"`, true)}
           ${field('register-confirm', 'confirm', register.confirm.label, register.confirm.placeholder, 'password', 'autocomplete="new-password" required', true)}
+          <div class="sterms" data-terms>
+            <label class="scheck scheck--terms">
+              <input class="scheck__input" id="register-terms" type="checkbox" name="terms" value="1" required aria-describedby="register-terms-error" />
+              <span class="scheck__box" aria-hidden="true"></span>
+              <span>${esc(register.terms.before)} <a class="sterms__link" href="/terms" target="_blank" rel="noopener">${esc(register.terms.terms)}</a> ${esc(register.terms.and)} <a class="sterms__link" href="/privacy" target="_blank" rel="noopener">${esc(register.terms.privacy)}</a>${esc(register.terms.after)}</span>
+            </label>
+            <p class="sfield__error" id="register-terms-error"></p>
+          </div>
           <button class="sform__submit" type="submit">${esc(register.submit)}</button>
           <p class="sform__alt">${esc(register.haveAccount)} ${go('signin', register.signIn)}</p>
         </form>
@@ -223,8 +231,24 @@ function initForms(animate: boolean) {
     password: () => (regCheck.input('password').value.length >= PASSWORD_MIN ? '' : errors.password),
     confirm: () => (regCheck.input('confirm').value === regCheck.input('password').value && regCheck.input('confirm').value ? '' : errors.confirm),
   });
+  // The agreement: checked on submit, and cleared as soon as it's ticked.
+  const terms = q<HTMLInputElement>('#register-terms', reg)!;
+  const termsBox = q<HTMLElement>('[data-terms]', reg)!;
+  const termsOk = (show: boolean) => {
+    const ok = terms.checked;
+    if (show || ok) {
+      q('.sfield__error', termsBox)!.textContent = ok ? '' : errors.terms;
+      termsBox.classList.toggle('is-invalid', !ok);
+      terms.setAttribute('aria-invalid', String(!ok));
+    }
+    return ok;
+  };
+  terms.addEventListener('change', () => termsOk(false));
   reg.addEventListener('submit', (e) => {
-    if (!regCheck.all()) return void e.preventDefault();
+    const fieldsOk = regCheck.all();
+    const agreed = termsOk(true);
+    if (fieldsOk && !agreed) terms.focus();
+    if (!fieldsOk || !agreed) return void e.preventDefault();
     busy(q<HTMLButtonElement>('.sform__submit', reg)!, register.submitting);
   });
 

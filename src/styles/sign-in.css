@@ -71,6 +71,13 @@ body[data-page='signin'] .nav { display: none; }
 .scheck__input:checked + .scheck__box { background: linear-gradient(-80deg, #1e6ef3 0.875%, #00b0ff 100%); }
 .scheck__input:checked + .scheck__box::after { opacity: 1; transform: rotate(45deg) scale(1); }
 .scheck__input:focus-visible + .scheck__box { outline: 2px solid #1e6ef3; outline-offset: 2px; }
+/* Create account's agreement: the box beside a line that may wrap, its links underlined, an error under it. */
+.sterms { display: flex; flex-direction: column; gap: 10px; }
+.scheck--terms { align-items: flex-start; }
+.scheck--terms > span:last-child { padding-top: 3px; }
+.sterms__link { color: inherit; text-decoration: underline; text-underline-position: from-font; }
+.sterms__link:hover { color: #1e6ef3; }
+.sterms.is-invalid .scheck__box { box-shadow: inset 0 0 0 1px #fa5a02, 0 4px 25px rgba(0, 0, 0, 0.1); }
 .sform__forgot { color: #171717; text-decoration: underline; text-underline-position: from-font; }
 .sform__forgot:hover { opacity: 0.6; }
 
