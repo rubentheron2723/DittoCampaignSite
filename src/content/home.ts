@@ -71,15 +71,15 @@ export const ai = {
   cards: [
     {
       title: 'Find the right people',
-      copy: 'Scout searches your database by what you mean, not only keywords. CVs are parsed on upload and applicants scored against each job.',
+      copy: 'Scout searches your database by meaning, not only keywords. CVs are parsed and applicants scored for you.',
     },
     {
       title: 'Writing done for you',
-      copy: 'Job ads from a brief, candidate summaries your way, smart rewriting for any message, and meeting notes added to the candidate.',
+      copy: 'Job ads from a brief, candidate summaries, smart rewriting, and meeting notes added to the candidate.',
     },
     {
       title: 'Run Ditto from your AI tools',
-      copy: 'With MCP, Claude, ChatGPT and Copilot read and write in Ditto. Custom reports, team metrics, bulk scheduling and more.',
+      copy: 'Claude, ChatGPT and Copilot read and write in Ditto through MCP: custom reports, team metrics and more.',
     },
   ],
   /** Under the cards: the full list is on the Product page's Source / Engage / Place features. */
