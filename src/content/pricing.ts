@@ -67,9 +67,11 @@ export const calculator = {
   includes: 'We do not limit features or usage by licence count. You always get the full suite. No modules, no paid add-ons.',
   enterprise: 'Custom pricing for 50 or more recruiters.',
   perLicense: 'per recruiter / month',
+  /** Under the totals with annual billing: what it saves against paying monthly for a year. */
+  saving: (amount: string) => `You save ${amount} a year against monthly billing.`,
   monthlyTotal: 'Monthly total',
   annualTotal: 'Annual total, billed once upfront',
-  /** After the rate and the total: ZAR prices are excl. VAT, USD excl. taxes. */
+  /** Beside the rate and the total: ZAR prices are excl. VAT, USD excl. taxes. */
   tax: { ZAR: 'excl. VAT', USD: 'excl. taxes' } as Record<Currency, string>,
 };
 

@@ -84,20 +84,20 @@ function render() {
               ${tiers.map((t) => `<span class="slider__tick" style="left:${((t.min - 1) / 99) * 100}%"><b>${t.min}</b></span>`).join('')}
               <span class="slider__tick slider__tick--end" style="left:100%"><b>100</b></span>
             </div>
-            <button type="button" class="slider__knob" id="knob" aria-label="Recruiter count" aria-valuemin="1" aria-valuemax="100" aria-valuenow="7" role="slider">
-              <span class="slider__value" id="slider-value">7</span>
+            <button type="button" class="slider__knob" id="knob" aria-label="Recruiter count" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1" role="slider">
+              <span class="slider__value" id="slider-value">1</span>
             </button>
           </div>
         </div>
 
         <div class="quote" id="quote">
           <p class="quote__tier"><span id="q-tier">${esc(tiers[0].label)}</span> <em id="q-range">${esc(tiers[0].rangeLabel)}</em></p>
-          <div class="quote__rate"><strong id="q-rate">R949</strong><span id="q-per">${esc(`${calculator.perLicense}, ${calculator.tax.ZAR}`)}</span></div>
+          <div class="quote__rate"><p class="quote__figure"><strong id="q-rate">R949</strong><small class="quote__tax">${esc(calculator.tax.ZAR)}</small></p><span id="q-per">${esc(calculator.perLicense)}</span></div>
           <div class="quote__totals">
-            <div class="quote__total"><strong id="q-total">R6,643</strong><span id="q-period">${esc(`${calculator.monthlyTotal}, ${calculator.tax.ZAR}`)}</span></div>
-            <div class="quote__total"><strong id="q-users">7</strong><span>Recruiters</span></div>
+            <div class="quote__total"><p class="quote__figure"><strong id="q-total">R949</strong><small class="quote__tax">${esc(calculator.tax.ZAR)}</small></p><span id="q-period">${esc(calculator.monthlyTotal)}</span></div>
+            <div class="quote__total"><strong id="q-users">1</strong><span id="q-users-label">Recruiter</span></div>
           </div>
-          <p class="quote__enterprise" id="q-enterprise">${esc(calculator.enterprise)}</p>
+          <p class="quote__note" id="q-note" aria-live="polite"></p>
         </div>
       </div>
     </div>
@@ -129,7 +129,8 @@ function render() {
 
 /* ---------- Calculator ---------- */
 function initCalculator(animate: boolean) {
-  let users = 7;
+  // Always opens on one recruiter.
+  let users = 1;
   let period: 'monthly' | 'annual' = 'monthly';
   let currency: Currency = 'ZAR';
 
@@ -141,10 +142,13 @@ function initCalculator(animate: boolean) {
   const cards = qa<HTMLButtonElement>('.lcard');
   const el = {
     tier: q('#q-tier')!, range: q('#q-range')!, rate: q('#q-rate')!, period: q('#q-period')!, per: q('#q-per')!,
-    total: q('#q-total')!, users: q('#q-users')!,
+    total: q('#q-total')!, users: q('#q-users')!, usersLabel: q('#q-users-label')!, note: q('#q-note')!,
   };
+  const taxes = qa('.quote__tax', quote);
 
   const sym = () => (currency === 'ZAR' ? 'R' : '$');
+  /** Cents only where there are any (R949, R806.65, R67,758.60). */
+  const hasCents = (n: number) => Math.round(n * 100) % 100 !== 0;
   const money = (n: number, decimals = false) =>
     `${sym()}${n.toLocaleString('en-US', { minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: decimals ? 2 : 0 })}`;
   const dur = animate ? 0.7 : 0;
@@ -155,19 +159,28 @@ function initCalculator(animate: boolean) {
   function update(instant = false) {
     const tier = tierForUsers(users);
     const monthlyRate = tier.rates ? tier.rates[currency] : 0;
-    const rate = period === 'annual' ? monthlyRate * ANNUAL_MULTIPLIER : monthlyRate;
-    const total = rate * users * (period === 'annual' ? 12 : 1);
+    // In cents, so the totals carry the rate's cents exactly (no floating-point drift).
+    const cents = (n: number) => Math.round(n * 100) / 100;
+    const rate = cents(period === 'annual' ? monthlyRate * ANNUAL_MULTIPLIER : monthlyRate);
+    const total = cents(rate * users * (period === 'annual' ? 12 : 1));
+    const saving = cents(monthlyRate * users * 12 - rate * users * 12);
 
     sliderValue.textContent = String(users);
     knob.setAttribute('aria-valuenow', String(users));
     knob.setAttribute('aria-valuetext', `${users} ${users === 1 ? 'recruiter' : 'recruiters'}`);
     el.users.textContent = String(users);
+    el.usersLabel.textContent = users === 1 ? 'Recruiter' : 'Recruiters';
     el.tier.textContent = tier.label;
     el.range.textContent = tier.rangeLabel;
     const tax = calculator.tax[currency];
-    el.period.textContent = `${period === 'annual' ? calculator.annualTotal : calculator.monthlyTotal}, ${tax}`;
-    el.per.textContent = `${calculator.perLicense}, ${tax}`;
-    quote.classList.toggle('quote--enterprise', !tier.rates);
+    el.period.textContent = period === 'annual' ? calculator.annualTotal : calculator.monthlyTotal;
+    el.per.textContent = calculator.perLicense;
+    taxes.forEach((t) => (t.textContent = tax));
+    // One note under the price check: the Enterprise line, or what annual billing saves.
+    const note = !tier.rates ? calculator.enterprise : period === 'annual' && saving > 0 ? calculator.saving(money(saving, hasCents(saving))) : '';
+    if (note) el.note.textContent = note;
+    quote.classList.toggle('quote--note', !!note);
+    quote.classList.toggle('quote--custom', !tier.rates);
     cards.forEach((c) => c.classList.toggle('is-active', c.dataset.label === tier.label));
 
     // A roll still running (a fast drag into Enterprise) would write its number over "Custom", and two rolls on one
@@ -175,8 +188,8 @@ function initCalculator(animate: boolean) {
     rateRoll?.kill();
     totalRoll?.kill();
     if (tier.rates) {
-      rateRoll = rollNumber(el.rate, rate, (n) => money(n, !Number.isInteger(rate)), instant ? 0 : dur);
-      totalRoll = rollNumber(el.total, Math.round(total), (n) => money(Math.round(n)), instant ? 0 : dur);
+      rateRoll = rollNumber(el.rate, rate, (n) => money(n, hasCents(rate)), instant ? 0 : dur);
+      totalRoll = rollNumber(el.total, total, (n) => money(n, hasCents(total)), instant ? 0 : dur);
     } else {
       el.rate.textContent = 'Custom';
       el.total.textContent = 'Let’s talk';
@@ -317,7 +330,7 @@ boot({
     // The row, not the cards: each card has a CSS hover transition on transform, which would fight the tween and
     // could leave the cards short of their place (below the plan title they line up with).
     fadeUp('.lcards, .slider', '.calc__pick', { y: 30, stagger: 0.1 });
-    fadeUp('.quote > :not(.quote__enterprise), .calc__cta', '.quote', { y: 30, stagger: 0.08 });
+    fadeUp('.quote > :not(.quote__note), .calc__cta', '.quote', { y: 30, stagger: 0.08 });
 
     splitReveal('.pnext__title span', { by: 'words' });
     fadeUp('.pstep', '.pnext__steps', { y: 40, stagger: 0.1 });
