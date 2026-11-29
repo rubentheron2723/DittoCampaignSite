@@ -87,8 +87,8 @@ export const ai = {
 };
 
 export const cta = {
-  lineOne: 'Ready to run your desk',
-  lineTwo: 'on Ditto?',
+  lineOne: 'Ready to run',
+  lineTwo: 'your desk on Ditto?',
   copy: 'Book a guided demo and watch a job spec become a shortlist.',
   button: 'Book a demo',
 };

@@ -173,7 +173,9 @@
 /* ---------- AI ---------- */
 /* "Practical AI that recruiters can trust" (Figma node 2364:692). The stage pins while the capability cards fly in as
    WebGL paper sheets (animations/ai.ts, shared/paper-cards.ts). Near-white, with a blue glow rising from below. */
-.ai { position: relative; margin-top: -1px; background: #fdfdfd; color: #171717; --ai-pad: clamp(20px, 5.556vw, 80px); }
+/* Above the closing CTA (z-index 2, over its 1-layer edge band): "See every feature" sits near the stage's foot, and its
+   soft shadow runs past the join; under the CTA it was cut off in a hard line. */
+.ai { position: relative; z-index: 2; margin-top: -1px; background: #fdfdfd; color: #171717; --ai-pad: clamp(20px, 5.556vw, 80px); }
 .ai__stage { position: relative; min-height: 100vh; min-height: 100lvh; padding: clamp(calc(var(--nav-h) + 24px), 8.333vw, 120px) var(--ai-pad) clamp(64px, 8vw, 120px); overflow-x: clip; }
 /* Figma's glow (its colours and opacity) rises from below the stage. The stage used to clip it mid-glow, a hard line
    under the cards, and the closing CTA now starts right at the stage's bottom edge, so the glow stays inside the stage:

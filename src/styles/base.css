@@ -376,8 +376,10 @@ body.menu-open .nav__cta { opacity: 0; pointer-events: none; }
    white haze needs no change; after a dark section the top starts in its navy and fades straight into the sky. */
 .cta--from-dark .cta__shade { background: linear-gradient(180deg, rgba(0, 176, 255, 0) 62.549%, #00b0ff 100%), linear-gradient(180deg, var(--cta-from) 0%, rgba(255, 255, 255, 0) 52.559%); }
 .cta__inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 40px; text-align: center; padding: 0 var(--gutter); }
-.cta__title { font-size: var(--t-display-size); line-height: var(--t-display-lh); letter-spacing: var(--t-display-ls); font-weight: var(--t-display-wt); }
-.cta__line { display: block; }
+/* Two lines, each kept whole ("Ready to run" / "your desk on Ditto?"): on phones the size steps down so the longer
+   line fits between the margins. */
+.cta__title { font-size: min(var(--t-display-size), calc((100vw - 40px) / 9)); line-height: var(--t-display-lh); letter-spacing: var(--t-display-ls); font-weight: var(--t-display-wt); }
+.cta__line { display: block; white-space: nowrap; }
 .cta__copy { font-size: var(--t-h3-size); line-height: var(--t-h3-lh); letter-spacing: var(--t-h3-ls); font-weight: var(--t-h3-wt); color: var(--white); }
 .btn--glass {
   font-size: var(--t-button-lg-size); line-height: var(--t-button-lg-lh); letter-spacing: var(--t-button-lg-ls); font-weight: var(--t-button-lg-wt);
