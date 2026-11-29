@@ -81,7 +81,7 @@ function render() {
         ${choice('interest', interests)}
         ${field(
           'message',
-          `<textarea class="field__input form__message" id="message-input" name="message" rows="6" placeholder="${esc(fields.message.placeholder)}"></textarea>`,
+          `<textarea class="field__input form__message" id="message-input" name="message" rows="6" maxlength="500" placeholder="${esc(fields.message.placeholder)}"></textarea>`,
           ' field--full',
         )}
       </div>
@@ -197,9 +197,27 @@ function initForm(animate: boolean) {
     // Simulated send (no backend in the prototype).
     gsap.delayedCall(animate ? 1.1 : 0, () => {
       form.classList.add('is-sent');
+      const fieldsAndButton = qa<HTMLElement>('.form__fields, .form__submit', form);
+      /** The section shrinks to the thanks: the fields leave the layout, and the page closes up under it. */
+      const section = form.closest<HTMLElement>('.cform')!;
+      const collapse = () => {
+        const from = section.offsetHeight;
+        fieldsAndButton.forEach((el) => (el.style.display = 'none'));
+        gsap.set('.form__success', { display: 'grid' });
+        section.classList.add('is-sent');
+        const to = section.offsetHeight;
+        // Bring the thanks into view first, so the page doesn't jump when the space below it goes.
+        const top = form.getBoundingClientRect().top;
+        const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 72;
+        if (top < nav) window.scrollBy({ top: top - nav - 24, behavior: 'auto' });
+        gsap.fromTo(section, { height: from }, {
+          height: to, duration: animate ? 0.7 : 0, ease: 'expo.inOut', clearProps: 'height',
+          onComplete: () => ScrollTrigger.refresh(),
+        });
+      };
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-      tl.to('.form__fields, .form__submit', { autoAlpha: 0, y: -20, duration: animate ? 0.5 : 0 })
-        .set('.form__success', { display: 'grid' })
+      tl.to(fieldsAndButton, { autoAlpha: 0, y: -20, duration: animate ? 0.5 : 0 })
+        .add(collapse)
         .fromTo('.form__success-mark .mark__l', { x: -80, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.9 })
         .fromTo('.form__success-mark .mark__r', { x: 80, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.9 }, '<')
         .from('.form__success-title, .form__success-copy', { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.1 }, '-=0.5')
