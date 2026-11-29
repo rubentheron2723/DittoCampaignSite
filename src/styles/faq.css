@@ -22,34 +22,6 @@
 .fhero__lead { margin: 0; font-size: clamp(18px, calc(18px + 6 * (100vw - 375px) / 1065), 24px); line-height: 1.167; letter-spacing: -0.04em; font-weight: 500; }
 .fhero__support { margin: 0; font-size: clamp(16px, calc(16px + 4 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; }
 
-.fsearch { width: min(435px, 100%); }
-.fsearch__pill {
-  display: flex; align-items: center; gap: 8px; height: 68px; padding: 0 20px; border-radius: 999px; cursor: text;
-  background: linear-gradient(-88.16deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 101.71%);
-  box-shadow: 0 8px 100px rgba(0, 0, 0, 0.1); color: #171717;
-  transition: box-shadow 0.25s var(--ease-out), background-color 0.25s var(--ease-out);
-}
-.fsearch__pill:focus-within { background-color: rgba(255, 255, 255, 0.3); box-shadow: inset 0 0 0 1px #1e6ef3, 0 8px 100px rgba(0, 0, 0, 0.1); }
-.fsearch__icon { flex: none; color: #fff; width: 20px; height: 20px; margin: 0 2px; }
-.fsearch__pill input {
-  flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; outline: none; -webkit-appearance: none; appearance: none;
-  font: inherit; font-size: clamp(17px, calc(17px + 3 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; color: #fff; caret-color: #fff;
-}
-.fsearch__pill input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
-/* Clears the search: a small glass circle at the pill's far right, shown once something's typed. */
-.fsearch__clear {
-  flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-right: -6px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  color: #fff; background: rgba(255, 255, 255, 0.2); transition: background-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
-}
-.fsearch__clear[hidden] { display: none; }
-/* A 44px tap area around the 32px circle. */
-.fsearch__clear { position: relative; }
-.fsearch__clear::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
-.fsearch__clear:hover { background: rgba(255, 255, 255, 0.35); }
-.fsearch__clear:active { transform: scale(0.92); }
-.fsearch__clear:focus { outline: none; }
-.fsearch__clear:focus-visible { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6); }
-.fsearch__pill input::placeholder { color: rgba(255, 255, 255, 0.8); opacity: 1; }
 
 /* ---------- Topics (Figma 2421:2028) ---------- */
 /* #FDFDFD under the Moving blobs. A 398-wide column of pill tabs (20/24) beside every topic in turn: its 64/68 title,
@@ -83,38 +55,19 @@
 .fqa__trigger {
   display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; padding: 0; border: 0; background: none; cursor: pointer;
   font: inherit; font-size: clamp(19px, calc(19px + 5 * (100vw - 375px) / 1065), 24px); line-height: 1.2; letter-spacing: -0.03em; font-weight: 600; color: #171717; text-align: left;
+  transition: color 0.25s var(--ease-out);
 }
+/* Hover: the question and its chevron shift from ink to blue. */
+.fqa__trigger:hover { color: #1e6ef3; }
 .fqa__trigger:focus { outline: none; }
 .fqa__trigger:focus-visible .fqa__q { border-radius: 8px; box-shadow: 0 0 0 4px rgba(30, 110, 243, 0.2); }
 .fqa__q { min-width: 0; text-wrap: pretty; }
 .fqa__chev { flex: none; transition: transform 0.4s var(--ease-out), color 0.25s var(--ease-out); }
-.fqa__trigger:hover .fqa__chev { color: #1e6ef3; }
-/* The footer links' hover wave (base.css's wave-lift), quicker per letter since a question is long. */
-.fqa__word { display: inline-block; white-space: nowrap; }
-.fqa__word span { display: inline-block; }
-.fqa__trigger.is-waving .fqa__word span { animation: wave-lift 0.38s ease-in-out calc(var(--i) * 14ms) both; }
 .fqa.is-open .fqa__chev { transform: rotate(180deg); }
 .fqa__panel { overflow: hidden; }
 /* Collapsed from the first paint (GSAP takes over when one opens), so the answers never flash open on load. */
 .fqa:not(.is-open) > .fqa__panel { height: 0; visibility: hidden; }
 .fqa__panel p { margin: 0; padding: 20px 44px 0 0; font-size: 16px; line-height: 1.25; letter-spacing: -0.04em; color: rgba(23, 23, 23, 0.6); max-width: 72ch; }
-/* No matches: a glass card with the search icon, what was searched, and two ways on. */
-.fempty[hidden] { display: none; }
-.fempty {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-width: 560px; padding: clamp(28px, 3vw, 40px); border-radius: 32px;
-  background: linear-gradient(-84deg, rgba(255, 255, 255, 0.6) 56.239%, rgba(255, 255, 255, 0) 100%); box-shadow: 0 1px 50px rgba(0, 0, 0, 0.1);
-}
-.fempty__icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: #fff; background: linear-gradient(-80deg, #1e6ef3 0.875%, #00b0ff 100%); box-shadow: 0 8px 40px rgba(30, 110, 243, 0.3); }
-.fempty__icon svg { width: 24px; height: 24px; }
-.fempty__title { margin: 4px 0 0; font-size: clamp(24px, calc(24px + 8 * (100vw - 375px) / 1065), 32px); line-height: 1.125; letter-spacing: -0.04em; font-weight: 700; color: #171717; overflow-wrap: anywhere; }
-.fempty__body { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: -0.04em; color: rgba(23, 23, 23, 0.6); }
-.fempty__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
-.fempty__actions .gbtn { height: 44px; box-shadow: 0 1px 30px rgba(0, 0, 0, 0.12); }
-.fempty__ask {
-  display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 999px; font-size: 16px; line-height: 20px; letter-spacing: -0.04em; color: #fff;
-  background: linear-gradient(-80deg, #1e6ef3 0.875%, #00b0ff 100%); box-shadow: 0 8px 40px rgba(30, 110, 243, 0.3); transition: filter 0.2s;
-}
-.fempty__ask:hover { filter: brightness(1.06); }
 
 /* Phones and small tablets: the tabs become a row that scrolls sideways, above the questions. */
 @media (max-width: 900px) {
@@ -140,9 +93,6 @@
   background: radial-gradient(134.57% 124.02% at 50% -24.02%, #0e0153 0%, #100f67 6.25%, #121c7b 12.5%, #1638a3 25%, #1a53cb 37.5%, #1e6ef3 50%, #1c58bc 62.5%, #1b4385 75%, #192d4e 87.5%, #182233 93.75%, #171717 100%);
 }
 [data-mode='dark'] .fhero__haze { background: linear-gradient(0deg, var(--color-hero-fade) 0%, rgba(23, 23, 23, 0) 34.289%); }
-[data-mode='dark'] .fsearch__pill { background: var(--color-field); box-shadow: var(--color-field-shadow); color: #fff; }
-[data-mode='dark'] .fsearch__pill:focus-within { background-color: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px var(--color-selected-border), var(--color-field-shadow); }
-[data-mode='dark'] .fsearch__pill input::placeholder { color: var(--color-field-text); }
 
 [data-mode='dark'] .ftopics { background: var(--color-bg); color: var(--color-text); }
 [data-mode='dark'] .ftab { color: var(--color-text); }
@@ -150,7 +100,5 @@
 [data-mode='dark'] .ftab.is-on { background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-selected-border), 0 8px 20px var(--color-glow); }
 [data-mode='dark'] .ftab.is-on:focus-visible { box-shadow: inset 0 0 0 1px var(--color-selected-border), inset 0 0 0 7px var(--color-focus-ring), 0 8px 20px var(--color-glow); }
 [data-mode='dark'] .ftopic__title, [data-mode='dark'] .fqa__trigger { color: var(--color-text); }
+[data-mode='dark'] .fqa__trigger:hover { color: #4d94ff; }
 [data-mode='dark'] .fqa__panel p { color: var(--color-text-muted); }
-[data-mode='dark'] .fempty { background: linear-gradient(-84deg, rgba(255, 255, 255, 0.1) 56.239%, rgba(255, 255, 255, 0) 100%); box-shadow: 0 1px 50px var(--color-glow); }
-[data-mode='dark'] .fempty__title { color: var(--color-text); }
-[data-mode='dark'] .fempty__body { color: var(--color-text-muted); }

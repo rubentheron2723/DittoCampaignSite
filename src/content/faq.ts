@@ -165,6 +165,27 @@ export const faqCategories: FAQCategory[] = [
     ],
   },
   {
+    title: 'MCP',
+    items: [
+      {
+        q: 'What is MCP?',
+        a: 'MCP (Model Context Protocol) is an open standard that lets AI assistants connect to other software. Ditto supports it, so you can work in Ditto from Claude, ChatGPT or Microsoft Copilot.',
+      },
+      {
+        q: 'Which AI assistants work with Ditto?',
+        a: 'Claude, ChatGPT and Microsoft Copilot.',
+      },
+      {
+        q: 'What can I do in Ditto through MCP?',
+        a: 'Almost anything you can do in Ditto itself. It can read and write, so you can generate custom reports, get performance metrics for your team, bulk-schedule activities and more, just by asking.',
+      },
+      {
+        q: 'Do I still use Ditto in the browser?',
+        a: 'Yes. MCP is another way to work, not a replacement. Everything you do through your AI assistant happens in your Ditto account, and the browser app works as it always has.',
+      },
+    ],
+  },
+  {
     title: 'Job advertising & candidate sourcing',
     items: [
       {
