@@ -33,7 +33,6 @@ function hero() {
           <p class="phero__support">${esc(h.support)}</p>
         </div>
       </div>
-      <div class="phero__actions"><a class="gbtn gbtn--lg" href="#day" data-magnetic>${esc(h.cta)}</a></div>
     </div>
   </section>`;
 }
@@ -253,6 +252,7 @@ function trustSection() {
     <div class="trust__inner">
       <h2 class="trust__title">${esc(trust.headline)}</h2>
       <p class="trust__body">${esc(trust.body)}</p>
+      <a class="gbtn gbtn--lg trust__cta" href="/about" data-magnetic>${esc(trust.cta)}</a>
     </div>
     <div class="ticker" aria-hidden="true"><div class="ticker__row">${ticker}</div></div>
   </section>`;
@@ -852,7 +852,7 @@ boot({
     const heroTl = gsap
       .timeline({ paused: true, defaults: { ease: 'expo.out' } })
       .add(tween.play(), 0.05)
-      .from('.phero__lead, .phero__support, .phero__actions', { y: 30, autoAlpha: 0, duration: 1, stagger: 0.1 }, 0.5);
+      .from('.phero__lead, .phero__support', { y: 30, autoAlpha: 0, duration: 1, stagger: 0.1 }, 0.5);
     revealed.then(() => {
       heroTl.play();
       // Never leave the copy hidden if frames are starved.

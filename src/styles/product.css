@@ -24,7 +24,6 @@
 /* One sentence per line; each wraps evenly on its own on narrow screens. */
 .phero__sentence { display: block; text-wrap: balance; }
 .phero__support { margin: 0; max-width: 820px; font-size: clamp(16px, calc(16px + 4 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; }
-.phero__actions { display: flex; justify-content: center; }
 
 /* ---------- Day in the life (Figma 2407:6) ---------- */
 /* The lens stage (think.css) on #FDFDFD: the time 84/88 bold over its stage 20/24 at 60%, centred; the glass
@@ -181,6 +180,7 @@
 .trust__inner { padding: 0 var(--gutter); max-width: 1240px; margin: 0 auto; }
 .trust__title { font-size: var(--t-h1-size); line-height: var(--t-h1-lh); letter-spacing: var(--t-h1-ls); font-weight: var(--t-h1-wt); max-width: 14ch; }
 .trust__body { font-size: var(--t-lead-size); line-height: var(--t-lead-lh); letter-spacing: var(--t-lead-ls); font-weight: var(--t-lead-wt); margin-top: 32px; max-width: 64ch; color: var(--ink-soft); }
+.trust__cta { margin-top: 40px; }
 .ticker { margin-top: clamp(72px, 9vw, 140px); padding: 22px 0; border-top: 1px solid var(--line-light); border-bottom: 1px solid var(--line-light); overflow: hidden; white-space: nowrap; }
 .ticker__row { display: inline-flex; gap: 0; will-change: transform; }
 .ticker__row span { font-size: var(--t-subtitle-size); line-height: var(--t-subtitle-lh); letter-spacing: var(--t-subtitle-ls); font-weight: var(--t-subtitle-wt); display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; color: var(--ink); }

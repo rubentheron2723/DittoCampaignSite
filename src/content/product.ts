@@ -1,6 +1,6 @@
 /**
- * Product copy, from brief v2.2 section 3.5, set into the existing sections (no new sections or buttons; the
- * "Day in the life" demo stays).
+ * Product copy, from brief v2.2 section 3.5, set into the existing sections. The hero has no button (the "Day in the
+ * life" demo follows it directly); "Trusted by" ends with an About us link.
  */
 /** The hero (Figma 2398:532). */
 export const productHero = {
@@ -8,7 +8,6 @@ export const productHero = {
   /** The brief's sub, one sentence per line. */
   lead: ['One ATS and CRM for sourcing, engagement and placements.', 'Use it in the browser, or from Claude, ChatGPT and Microsoft Copilot.'],
   support: 'Built for agencies and in-house hiring teams that need speed, visibility and control.',
-  cta: 'Day in the life',
 };
 
 /** "Day in the life" (Figma 2407:6): a recruiter's day, stage by stage, starting with the time and the stage. */
@@ -97,6 +96,7 @@ export const dayInTheLife = {
 export const trust = {
   headline: 'Trusted by leading recruitment teams since 2016.',
   body: 'Thousands of recruiters run their desks on Ditto, from independent agencies to large listed groups, across multiple markets.',
+  cta: 'About us',
   ticker: [
     'Independent agencies',
     'Listed recruitment groups',

@@ -18,7 +18,7 @@ export function initTrust(animate: boolean) {
       stagger: 0.035,
       scrollTrigger: enter(title),
     });
-    gsap.from('.trust__body', { y: 30, autoAlpha: 0, duration: 1, scrollTrigger: enter(q('.trust__body')!, 'top 85%') });
+    gsap.from('.trust__body, .trust__cta', { y: 30, autoAlpha: 0, duration: 1, stagger: 0.1, scrollTrigger: enter(q('.trust__body')!, 'top 85%') });
   }
 
   // Ticker: endless, speeds up with scroll velocity.
