@@ -47,6 +47,7 @@ function render(doc: LegalDoc) {
     <div class="ftopics__grid">
       <div class="ftopics__rail">
         <nav class="ftabs ltabs" aria-label="Sections">
+          <i class="ltabs__pill" aria-hidden="true"></i>
           ${doc.sections
             .map(
               (s, i) =>
@@ -88,6 +89,13 @@ function initClauses(animate: boolean, goTo: (clause: HTMLElement, smooth: boole
   const tabs = qa<HTMLAnchorElement>('.ftab');
   const clauses = qa<HTMLElement>('.ftopic');
   const clauseOf = (tab: HTMLElement) => clauses.find((c) => c.dataset.cat === tab.dataset.cat)!;
+  // Product's Source / Engage / Place switch: a glass pill slides to the lit tab (down the column, or along the row).
+  const pill = q<HTMLElement>('.ltabs__pill', row)!;
+  const place = (b: HTMLElement, d: number) =>
+    gsap.to(pill, { x: b.offsetLeft, y: b.offsetTop, width: b.offsetWidth, height: b.offsetHeight, duration: d, ease: 'expo.inOut', overwrite: true });
+  const lit = () => tabs.find((t) => t.classList.contains('is-on')) ?? tabs[0];
+  window.addEventListener('resize', () => place(lit(), 0));
+  document.fonts.ready.then(() => place(lit(), 0));
 
   // While someone is swiping the row of tabs, the lit tab doesn't pull it back to centre.
   let rowTouched = -Infinity;
@@ -106,6 +114,7 @@ function initClauses(animate: boolean, goTo: (clause: HTMLElement, smooth: boole
       if (on) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
       if (!on) return;
+      place(b, animate && pill.style.width ? 0.5 : 0);
       // Keep the lit tab in view inside its own scrolling column (sideways on phones, up and down beside the text).
       if (!centre || performance.now() - rowTouched < 1200) return;
       if (row.scrollWidth > row.clientWidth) {
