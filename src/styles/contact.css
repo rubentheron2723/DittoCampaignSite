@@ -34,8 +34,9 @@
 .form__fields { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
 .field { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .field--full { grid-column: 1 / -1; }
-/* The field with an open dropdown sits above the ones after it (their entrance leaves each its own layer). */
-.field:has(.select.is-open) { z-index: 30; }
+/* The field with an open (or still closing) dropdown sits above the ones after it (their entrance leaves each its own
+   layer). */
+.field:has(.select.is-open, .select.is-closing) { z-index: 30; }
 .field__label { font-size: clamp(17px, calc(17px + 3 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; color: #171717; }
 
 .pill {
@@ -60,7 +61,7 @@ input.pill, .phone__input, .form__message { outline: none; -webkit-appearance: n
 
 /* The message box: 36 corners, 234 tall, text from 16/20. */
 .form__message {
-  display: block; width: 100%; height: 234px; resize: vertical; padding: 16px 20px; border: 0; border-radius: 36px;
+  display: block; width: 100%; height: 234px; resize: none; padding: 16px 20px; border: 0; border-radius: 36px;
   background: linear-gradient(-88.43deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 101.71%), #fdfdfd;
   box-shadow: inset var(--ring, 0 0 0 0 transparent), 0 8px 100px rgba(0, 0, 0, 0.1);
   font: inherit; font-size: clamp(17px, calc(17px + 3 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; color: #171717;
@@ -83,7 +84,9 @@ input.pill, .phone__input, .form__message { outline: none; -webkit-appearance: n
 .form.is-sending .form__submit-label { display: none; }
 .form.is-sending .form__submit-sending { display: inline; }
 .form.is-sending .form__submit { opacity: 0.8; cursor: default; }
-.form__success { display: none; position: absolute; inset: 0; place-content: center; justify-items: center; text-align: center; gap: 16px; padding: 40px; }
+/* After sending, the form is just this: the fields leave the layout (contact.ts), so it takes only its own height. */
+.form__success { display: none; justify-items: center; text-align: center; gap: 16px; padding: clamp(24px, 4vw, 48px) 0; }
+.cform.is-sent { min-height: 0; overflow: hidden; }
 .form__success-mark { width: 64px; margin-bottom: 12px; filter: drop-shadow(0 20px 40px rgba(0, 176, 255, 0.35)); }
 .form__success-title { outline: none; margin: 0; font-size: clamp(32px, calc(32px + 32 * (100vw - 375px) / 1065), 64px); line-height: 1.0625; letter-spacing: -0.04em; font-weight: 700; }
 .form__success-copy { margin: 0; font-size: 20px; line-height: 24px; letter-spacing: -0.04em; color: rgba(23, 23, 23, 0.6); }

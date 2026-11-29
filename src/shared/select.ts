@@ -92,8 +92,17 @@ export function initSelects(root: ParentNode, animate: boolean) {
       open = false;
       el.classList.remove('is-open');
       button.setAttribute('aria-expanded', 'false');
-      if (animate) gsap.to(list, { opacity: 0, y: -6, duration: 0.18, ease: 'power2.in', onComplete: () => void (list.hidden = !open) });
-      else list.hidden = true;
+      // Kept above the fields after it until the list has faded (.is-closing), or it fades out underneath them.
+      if (animate) {
+        el.classList.add('is-closing');
+        gsap.to(list, {
+          opacity: 0, y: -6, duration: 0.18, ease: 'power2.in', overwrite: true,
+          onComplete: () => {
+            el.classList.remove('is-closing');
+            list.hidden = !open;
+          },
+        });
+      } else list.hidden = true;
       if (refocus) button.focus();
       // Leaving the field: let the form check it.
       el.dispatchEvent(new Event('select:close', { bubbles: true }));
@@ -103,6 +112,7 @@ export function initSelects(root: ParentNode, animate: boolean) {
       if (open) return;
       closers.forEach((c) => c !== close && c());
       open = true;
+      el.classList.remove('is-closing');
       el.classList.add('is-open');
       button.setAttribute('aria-expanded', 'true');
       list.hidden = false;
