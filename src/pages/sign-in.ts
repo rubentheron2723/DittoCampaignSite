@@ -73,8 +73,8 @@ function render() {
           <p class="sform__sub">${esc(reset.request.subtitle)}</p>
           ${field('reset-email', 'email', form.email.label, form.email.placeholder, 'email', 'inputmode="email" autocomplete="username" required')}
           <div class="sform__actions">
-            <button class="sform__submit" type="submit">${esc(reset.request.submit)}</button>
             ${go('signin', reset.back, 'sform__ghost')}
+            <button class="sform__submit" type="submit">${esc(reset.request.submit)}</button>
           </div>
         </form>
         <form class="sform" id="reset-verify" novalidate hidden>
@@ -85,8 +85,8 @@ function render() {
           ${field('reset-confirm', 'confirm', reset.verify.confirm.label, reset.verify.confirm.placeholder, 'password', 'autocomplete="new-password" required', true)}
           <p class="sform__alt"><button type="button" class="sform__link" id="reset-resend">${esc(reset.verify.resend)}</button><span class="sform__note" id="reset-resent" aria-live="polite"></span></p>
           <div class="sform__actions">
-            <button class="sform__submit" type="submit">${esc(reset.verify.submit)}</button>
             ${go('signin', reset.back, 'sform__ghost')}
+            <button class="sform__submit" type="submit">${esc(reset.verify.submit)}</button>
           </div>
         </form>
         <div class="sform" id="reset-done" hidden>

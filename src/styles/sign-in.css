@@ -106,6 +106,7 @@ body[data-page='signin'] .nav { display: none; }
 .sform__note { margin-left: 10px; color: #1e6ef3; }
 .sform__email { color: #1e6ef3; font-weight: 500; overflow-wrap: anywhere; }
 /* The main button and "Back to sign in" (a glass pill, 68 tall) side by side, centred; stacked on phones. */
+/* Back on the left, the blue button on the right (stacked on phones: the blue one on top). */
 .sform__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .sform__actions .sform__submit { align-self: auto; }
 a.sform__submit { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
@@ -126,7 +127,7 @@ a.sform__submit { display: inline-flex; align-items: center; justify-content: ce
   .sform { gap: 28px; }
   .sform--long { gap: 20px; }
   .sform__pair { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .sform__actions { flex-direction: column; align-items: stretch; }
+  .sform__actions { flex-direction: column-reverse; align-items: stretch; }
   .sform__actions .sform__submit, .sform__ghost { width: 100%; }
 }
 
