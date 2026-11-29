@@ -123,7 +123,7 @@ function drawFace(index: number, title: string, copy: string, family = "'DM Sans
  * 500 px wide; narrower so the row fits between the page margins (the headline's), or if the screen is too short.
  * Narrow screens: a fanned stack, each card nearer than the last so they never cut into each other.
  */
-function layout(canvas: HTMLCanvasElement, head: HTMLElement) {
+function layout(canvas: HTMLCanvasElement, head: HTMLElement, foot: HTMLElement | null) {
   const box = canvas.getBoundingClientRect();
   const W = Math.max(1, box.width);
   const H = Math.max(1, box.height);
@@ -136,7 +136,9 @@ function layout(canvas: HTMLCanvasElement, head: HTMLElement) {
   const hb =
     aspect >= 1.1 ? hr : { left: hr.left, bottom: Math.max(hr.bottom, ...Array.from(head.children, (c) => c.getBoundingClientRect().bottom)) };
   const ratio = FACE_H / FACE_W;
-  const bottomPad = Math.max(32, H * 0.06);
+  // Room for "See every feature" at the stage's foot, with a gap above it.
+  const fr = foot?.getBoundingClientRect();
+  const bottomPad = fr && fr.height ? box.bottom - fr.top + Math.max(24, H * 0.03) : Math.max(32, H * 0.06);
 
   if (aspect >= 1.1) {
     const s = W / 1440;
@@ -246,7 +248,8 @@ export function initAI(animate: boolean) {
   // Show the canvas first so the renderer measures its real size.
   section.classList.add('ai--3d');
   const head = q('.ai__head', section)!;
-  const cards = createPaperCards(canvas, faces, () => layout(canvas, head).size);
+  const foot = q('.ai__foot', section);
+  const cards = createPaperCards(canvas, faces, () => layout(canvas, head, foot).size);
   if (!cards) {
     section.classList.remove('ai--3d');
     return () => {};
@@ -274,7 +277,7 @@ export function initAI(animate: boolean) {
       KEYS.map((k) => [
         k,
         () => {
-          const l = layout(canvas, head);
+          const l = layout(canvas, head, foot);
           Object.assign(cards.size, l.size);
           return pick(l)[k] ?? 0;
         },
