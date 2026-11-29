@@ -70,36 +70,20 @@ export const ai = {
   description: 'Ditto uses AI where it saves time: search, matching, job ads and summaries. You review and decide at every step.',
   cards: [
     {
-      title: 'Agentic AI search',
-      copy: 'Describe the person you need or paste the job spec. Scout understands what you mean, not only the keywords. Prefer Boolean? It is still there.',
+      title: 'Find the right people',
+      copy: 'Scout searches your database by what you mean, not only keywords. CVs are parsed on upload and applicants scored against each job.',
     },
     {
-      title: 'Job ads written for you',
-      copy: 'Turn a role brief into a clear, structured advert in seconds. Edit it, then publish to your job boards in one click.',
+      title: 'Writing done for you',
+      copy: 'Job ads from a brief, candidate summaries your way, smart rewriting for any message, and meeting notes added to the candidate.',
     },
     {
-      title: 'Matching you can see and change',
-      copy: 'Ditto shows how it will score applicants against each job. Change the criteria whenever the role changes. Candidates never see them.',
+      title: 'Run Ditto from your AI tools',
+      copy: 'With MCP, Claude, ChatGPT and Copilot read and write in Ditto. Custom reports, team metrics, bulk scheduling and more.',
     },
   ],
-  /** The summary under the cards; the full list is on the Product page's Source / Engage / Place features. */
-  all: {
-    title: 'Everything Ditto’s AI does',
-    items: [
-      'Job ad writing',
-      'Candidate summaries',
-      'Candidate scoring',
-      'CV parsing',
-      'Enrich candidates with meeting notes',
-      'Scout agentic search',
-      'Smart rewriting',
-    ],
-    mcp: {
-      title: 'MCP',
-      copy: 'Control everything in Ditto from Claude, ChatGPT or Copilot, to read and write. Generate custom reports, see how your team is performing, bulk-schedule activities and more.',
-    },
-    link: 'See every feature',
-  },
+  /** Under the cards: the full list is on the Product page's Source / Engage / Place features. */
+  cta: 'See every feature',
 };
 
 export const cta = {
