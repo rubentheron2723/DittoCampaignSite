@@ -38,10 +38,19 @@
    toggles, then the plan cards over the slider on the left and the price check on the right, then "Book a demo"
    centred. The footer's Moving blobs run on a canvas behind it all (shared/blob-backdrop.ts). */
 /* The calculator and the steps share one #fdfdfd field and one blob layer (pinned to the screen in pricing.ts). */
-.pfield { position: relative; margin-top: -1px; background: #fdfdfd; }
+/* Above the closing CTA (z-index 2, over its 1-layer edge band): the tilted cards' soft shadows run past the steps, and
+   under the CTA they were cut off in a line. */
+.pfield { position: relative; z-index: 2; margin-top: -1px; background: #fdfdfd; }
 .pfield__fx { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; display: block; pointer-events: none; opacity: 0; transition: opacity 0.8s var(--ease-out); }
 .pfield--fx .pfield__fx { opacity: 1; }
 /* Phones: the blobs stay put behind the calculator's first screen (not pinned through both sections), fading out below. */
+/* At its foot the blobs fade into the closing CTA's white (as on Product), so the sky rises out of plain white instead of
+   meeting the blobs at a hard line. Over the blob layer, under the sections; 4px into the CTA's top, so a sub-pixel gap
+   shows white rather than black. Dark mode: dark.css. */
+.pfield::after {
+  content: ''; position: absolute; z-index: 0; left: 0; right: 0; bottom: -4px; height: 324px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(254, 254, 254, 0) 0%, #fefefe 70%, #fefefe 100%);
+}
 @media (max-width: 900px) {
   .pfield__fx { -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
 }
@@ -83,6 +92,10 @@
 .quote__rate { display: grid; justify-items: end; gap: 12px; }
 .quote__rate strong { font-size: var(--t-h1-size); line-height: 1.048; letter-spacing: -0.04em; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .quote__rate span, .quote__total span { font-size: clamp(16px, calc(16px + 6 * (100vw - 375px) / 1065), 22px); line-height: 1.18; letter-spacing: -0.04em; font-weight: 400; }
+/* The figure with its tax beside it ("R949 excl. VAT"); the line under it says what the figure is. */
+.quote__figure { margin: 0; display: flex; align-items: baseline; gap: 10px; }
+.quote__tax { font-size: clamp(14px, calc(14px + 4 * (100vw - 375px) / 1065), 18px); line-height: 1.2; letter-spacing: -0.04em; font-weight: 500; color: rgba(23, 23, 23, 0.6); white-space: nowrap; }
+.quote--custom .quote__tax { display: none; }
 .quote__totals { display: flex; justify-content: flex-end; gap: 20px; margin-top: 10px; }
 .quote__total { display: grid; justify-items: center; gap: 12px; text-align: center; }
 .quote__total strong { font-size: clamp(28px, calc(28px + 12 * (100vw - 375px) / 1065), 40px); line-height: 1.1; letter-spacing: -0.04em; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -91,7 +104,7 @@
 @media (min-width: 1440px) {
   .calc > .calc__cta { align-self: flex-end; margin-right: max(0px, calc((100% - 1280px) / 2)); }
   /* The button is right under the price here, so the Enterprise note keeps its room (hidden until needed). */
-  .quote .quote__enterprise { position: static; }
+  .quote .quote__note { position: static; }
 }
 /* Solid blue pill (Figma): #1E6EF3 into #00B0FF, white 20/24 text, a blue glow. */
 .bbtn {
@@ -103,12 +116,12 @@
 /* The Enterprise note hangs under the price check without taking space, so the section's height (and the button
    below) never moves; it fades in and out. Stacked layouts reserve its space instead. */
 .quote { position: relative; }
-.quote__enterprise {
+.quote__note {
   position: absolute; top: calc(100% + 12px); right: 0; width: max-content; max-width: 32ch;
   font-size: 16px; line-height: 20px; letter-spacing: -0.04em; color: rgba(23, 23, 23, 0.6);
   opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out), visibility 0s 0.35s;
 }
-.quote--enterprise .quote__enterprise { opacity: 1; visibility: visible; transform: none; transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out), visibility 0s; }
+.quote--note .quote__note { opacity: 1; visibility: visible; transform: none; transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out), visibility 0s; }
 
 /* The existing slider (kept as it was). */
 .slider { position: relative; margin-top: 56px; padding-bottom: 36px; }
@@ -189,7 +202,7 @@
   .quote__rate { justify-items: start; }
   .quote__totals { justify-content: flex-start; }
   .quote__total { justify-items: start; text-align: left; }
-  .quote__enterprise { position: static; width: auto; }
+  .quote__note { position: static; width: auto; }
 }
 @media (max-width: 720px) {
   .lcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
