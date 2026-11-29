@@ -205,7 +205,7 @@
 /* "See every feature" under the cards. Flat cards: it follows them. 3D cards: it sits at the stage's foot, and the
    cards' layout (animations/ai.ts) leaves room for it. */
 .ai__foot { position: relative; z-index: 3; max-width: 1280px; margin: clamp(32px, 4vw, 56px) auto 0; display: flex; justify-content: center; }
-.ai--3d .ai__foot { position: absolute; left: var(--ai-pad); right: var(--ai-pad); bottom: clamp(32px, 5vh, 64px); margin: 0 auto; }
+.ai--3d .ai__foot { position: absolute; left: var(--ai-pad); right: var(--ai-pad); bottom: clamp(24px, 4vh, 56px); margin: 0 auto; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {

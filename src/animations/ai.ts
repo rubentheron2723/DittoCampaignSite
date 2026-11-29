@@ -19,8 +19,8 @@ import { loadCanvasFont } from '../shared/canvas-font';
 
 const FACE_W = 1200;
 const FACE_H = 782;
-/** Faces are drawn at 2.4× the Figma card (500 × 326). */
-const K = FACE_W / 500;
+/** Faces are drawn at 2.6× a 460 × 300 card: the Figma card's type on a slightly smaller card, so it reads larger. */
+const K = FACE_W / 460;
 const ACCENT = 1; // the blue card
 
 /** DM Sans: ascender 0.992em, descender 0.31em. Baseline offset of a line box of height `lh` for a `size` font. */
@@ -84,7 +84,7 @@ function drawFace(index: number, title: string, copy: string, family = "'DM Sans
   ctx.fillText(String(index + 1).padStart(2, '0'), pad, pad + baseline(num, 88 * K));
 
   // Title (24/28 bold) and copy (20/24 regular), 20 apart, set against the bottom padding.
-  const wrap = (text: string, maxW: number) => {
+  const greedy = (text: string, maxW: number) => {
     const lines: string[] = [];
     let line = '';
     for (const w of text.split(' ')) {
@@ -96,6 +96,19 @@ function drawFace(index: number, title: string, copy: string, family = "'DM Sans
     }
     if (line) lines.push(line);
     return lines;
+  };
+  // Balanced, as text-wrap: balance: the narrowest measure that still takes as few lines, so no line is left short.
+  const wrap = (text: string, maxW: number) => {
+    const n = greedy(text, maxW).length;
+    if (n < 2) return greedy(text, maxW);
+    let lo = maxW / 2;
+    let hi = maxW;
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) / 2;
+      if (greedy(text, mid).length > n) lo = mid;
+      else hi = mid;
+    }
+    return greedy(text, hi);
   };
   const maxW = FACE_W - pad * 2;
   const tSize = 24 * K;
@@ -138,15 +151,15 @@ function layout(canvas: HTMLCanvasElement, head: HTMLElement, foot: HTMLElement 
   const ratio = FACE_H / FACE_W;
   // Room for "See every feature" at the stage's foot, with a gap above it.
   const fr = foot?.getBoundingClientRect();
-  const bottomPad = fr && fr.height ? box.bottom - fr.top + Math.max(24, H * 0.03) : Math.max(32, H * 0.06);
+  const bottomPad = fr && fr.height ? box.bottom - fr.top + Math.max(16, H * 0.02) : Math.max(32, H * 0.06);
 
   if (aspect >= 1.1) {
     const s = W / 1440;
-    const top = hb.bottom - box.top + Math.min(100, Math.max(40, 100 * s));
+    const top = hb.bottom - box.top + Math.min(64, Math.max(32, 64 * s));
     const gap = 16 * s;
     const margin = hb.left - box.left;
     // Tilts and bends make a card read a little taller than its face.
-    const cw = Math.min(500 * s, (W - 2 * margin - 2 * gap) / 3, (H - bottomPad - top) / (ratio * 1.06));
+    const cw = Math.min(480 * s, (W - 2 * margin - 2 * gap) / 3, (H - bottomPad - top) / (ratio * 1.04));
     const ch = cw * ratio;
     // Centred: the middle card sits on the screen's centre line.
     const left = (W - (3 * cw + 2 * gap)) / 2;
