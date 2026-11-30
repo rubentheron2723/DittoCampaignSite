@@ -67,7 +67,7 @@ function masked(email: string) {
   return `${local.slice(0, 1)}****@${shown}`;
 }
 
-/** The tracker, above the forms (shown from the business details on). */
+/** The tracker: on the left under "Almost there.", the steps one under another (shown from the business details on). */
 export function trackerHtml() {
   return `<ol class="sprog" aria-label="${esc(steps.label)}" hidden>
     ${steps.items.map((s, i) => `<li class="sprog__item" data-i="${i}">${tick('sprog__icon')}<span>${esc(s)}</span><span class="sr-only sprog__state"></span></li>`).join('')}
@@ -175,7 +175,7 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
   const section = q('.signin')!;
   const panel = q('.signin__panel')!;
   const view = q<HTMLElement>('.sview[data-view="register"]')!;
-  const tracker = q<HTMLOListElement>('.sprog', view)!;
+  const tracker = q<HTMLOListElement>('.signin__intro .sprog')!;
   const logo = q('.signin__logo')!;
   const headline = q('.signin__headline')!;
   const lede = q('.signin__lede')!;
