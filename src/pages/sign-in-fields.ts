@@ -1,10 +1,54 @@
 import { errors, form } from '../content/sign-in';
 import { esc } from '../shared/mark';
-import { q } from '../animations/gsap';
+import { gsap, q } from '../animations/gsap';
 
 /** The form pieces shared by sign in, reset password and every step of create account. */
 
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/**
+ * Sets a field's message (error, or "Passwords match"). One appearing or going opens or closes its line smoothly (its
+ * height, and the gap before it, then the words fade), so the form around it glides rather than jumps: it's centred
+ * on the page, so a line arriving at once shifted everything by half a line in a single frame. `instant` for clearing a
+ * form that's being left.
+ */
+export function say(p: HTMLElement, text: string, instant = false) {
+  const now = p.dataset.say ?? p.textContent ?? '';
+  if (now === text) return;
+  p.dataset.say = text;
+  if (instant || still.matches) {
+    gsap.killTweensOf(p);
+    gsap.set(p, { clearProps: 'height,marginTop,opacity,overflow' });
+    p.textContent = text;
+    return;
+  }
+  // The gap the line brings with it (its container's), opened and closed with it.
+  const gap = -(parseFloat(getComputedStyle(p.parentElement!).rowGap) || 0);
+  if (text && now) {
+    // One message for another: just the words.
+    p.textContent = text;
+    gsap.fromTo(p, { opacity: 0.35 }, { opacity: 1, duration: 0.25, ease: 'power1.out', overwrite: true, clearProps: 'opacity' });
+    return;
+  }
+  if (text) {
+    p.textContent = text;
+    gsap.fromTo(
+      p,
+      { height: 0, marginTop: gap, opacity: 0, overflow: 'hidden' },
+      { height: 'auto', marginTop: 0, opacity: 1, duration: 0.4, ease: 'power3.out', overwrite: true, clearProps: 'height,marginTop,opacity,overflow' },
+    );
+    return;
+  }
+  gsap.to(p, {
+    height: 0, marginTop: gap, opacity: 0, overflow: 'hidden', duration: 0.3, ease: 'power2.inOut', overwrite: true,
+    onComplete: () => {
+      p.textContent = '';
+      gsap.set(p, { clearProps: 'height,marginTop,opacity,overflow' });
+    },
+  });
+}
 
 /** One labelled glass field; `show` adds the Show / Hide button for a password. */
 export function field(id: string, name: string, label: string, placeholder: string, type: string, extra = '', show = false) {
@@ -34,7 +78,7 @@ export function checker(el: HTMLElement, checks: Record<string, () => string>) {
     const message = checks[name]();
     const f = q(`[data-field="${name}"]`, el)!;
     const ok = !message && name === 'confirm' && paired && input('confirm').value ? errors.match : '';
-    q('.sfield__error', f)!.textContent = message || ok;
+    say(q('.sfield__error', f)!, message || ok);
     f.classList.toggle('is-invalid', !!message);
     f.classList.toggle('is-ok', !!ok);
     input(name).setAttribute('aria-invalid', String(!!message));
@@ -70,7 +114,7 @@ export function checker(el: HTMLElement, checks: Record<string, () => string>) {
     /** Shows a message on one field from outside its own check (e.g. "already on the list"). */
     fail(name: string, message: string) {
       const f = q(`[data-field="${name}"]`, el)!;
-      q('.sfield__error', f)!.textContent = message;
+      say(q('.sfield__error', f)!, message);
       f.classList.add('is-invalid');
       input(name).setAttribute('aria-invalid', 'true');
       input(name).focus();
@@ -89,7 +133,7 @@ export function checker(el: HTMLElement, checks: Record<string, () => string>) {
       touched.clear();
       names.forEach((name) => {
         const f = q(`[data-field="${name}"]`, el)!;
-        q('.sfield__error', f)!.textContent = '';
+        say(q('.sfield__error', f)!, '', true);
         f.classList.remove('is-invalid', 'is-ok');
         input(name).removeAttribute('aria-invalid');
       });

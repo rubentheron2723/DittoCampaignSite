@@ -4,7 +4,7 @@ import { esc } from '../shared/mark';
 import { bezier } from '../shared/intro';
 import { initSelects, selectHtml, type Option } from '../shared/select';
 import { gsap, q, qa } from '../animations/gsap';
-import { busy, checker, EMAIL, field } from './sign-in-fields';
+import { busy, checker, EMAIL, field, say } from './sign-in-fields';
 
 /**
  * Create account, after its first form (sign-in.ts): confirm the email with a code (Figma 2477:6942), the business's
@@ -370,7 +370,7 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
     const full = /^\d{6}$/.test(code());
     otpSubmit.disabled = !full || expired();
     if (full) {
-      otpError.textContent = '';
+      say(otpError, '');
       otpBox.classList.remove('is-invalid');
     }
   };
@@ -455,7 +455,7 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
   const resent = q('#otp-resent')!;
   q('#otp-resend')!.addEventListener('click', () => {
     startTimer(true);
-    otpError.textContent = '';
+    say(otpError, '');
     otpBox.classList.remove('is-invalid');
     resent.textContent = otp.resent;
     gsap.delayedCall(4, () => (resent.textContent = ''));
@@ -464,7 +464,7 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
   otpForm.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!/^\d{6}$/.test(code())) {
-      otpError.textContent = errors.otp;
+      say(otpError, errors.otp);
       otpBox.classList.add('is-invalid');
       return;
     }
@@ -663,7 +663,7 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
     addButton.textContent = team.add;
     syncBiz();
     syncTeam();
-    otpError.textContent = '';
+    say(otpError, '', true);
     otpBox.classList.remove('is-invalid');
     tracker.hidden = true;
     setTicks(0, false);
