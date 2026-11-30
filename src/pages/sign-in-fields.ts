@@ -124,8 +124,9 @@ export function checker(el: HTMLElement, checks: Record<string, () => string>) {
       const bad = names.filter((name) => !validate(name));
       if (bad.length) {
         const first = input(bad[0]);
-        // A dropdown's value is hidden: focus its button.
-        (first.type === 'hidden' ? q<HTMLElement>('.select__button', first.closest('[data-select]')!)! : first).focus();
+        // A dropdown's value is hidden: focus its button (or the field's own typing box).
+        const control = first.type === 'hidden' ? q<HTMLElement>('.select__button:not(:disabled), .sfield__input:not([type="hidden"])', first.closest('[data-field]')!) : first;
+        control?.focus();
       }
       return !bad.length;
     },

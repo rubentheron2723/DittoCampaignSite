@@ -248,17 +248,26 @@ a.sform__submit { display: inline-flex; align-items: center; justify-content: ce
 /* Done (Figma 2478:8226): all white; each finished step in turn, centred, then the way in. */
 .sdone { display: grid; place-items: center; width: 100%; min-height: calc(100svh - 160px); }
 .sdone[hidden] { display: none; }
-.sdone__steps { display: grid; margin: 0; padding: 0; list-style: none; }
-.sdone__item { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 16px; text-align: left; }
-.sdone__icon { display: flex; padding: 2px; }
-.sdone__tick { width: 64px; height: 64px; }
-.sdone__text { display: flex; flex-direction: column; gap: 12px; }
-.sdone__title, .sdone__heading { margin: 0; font-size: clamp(34px, calc(34px + 14 * (100vw - 375px) / 1065), 48px); line-height: 1.083; letter-spacing: -0.04em; font-weight: 700; color: #0f141d; display: block; }
-.sdone__title, .sdone__status { transform-origin: left center; }
-.sdone__status, .sdone__body { margin: 0; font-size: clamp(18px, calc(18px + 6 * (100vw - 375px) / 1065), 24px); line-height: 1.167; letter-spacing: -0.04em; font-weight: 500; color: #0f141d; }
-.sdone__item--final { flex-direction: column; gap: 20px; text-align: center; max-width: 760px; }
+/* One centred column, 40 apart: the logo in ink, the 36/40 heading and its 16/20 line (20 apart), the steps 8 apart
+   (to come at 50%, ink once ticked), the button. */
+.sdone__inner { display: flex; flex-direction: column; align-items: center; gap: 40px; max-width: 720px; text-align: center; }
+.sdone__logo { display: block; padding: 8px; color: #171717; }
+.sdone__logo .nav-logo { width: 156px; height: auto; }
+.sdone__text { display: flex; flex-direction: column; gap: 20px; }
+.sdone__heading { margin: 0; font-size: clamp(28px, calc(28px + 8 * (100vw - 375px) / 1065), 36px); line-height: 1.111; letter-spacing: -0.04em; font-weight: 700; color: #171717; }
 .sdone__heading:focus { outline: none; }
-.sdone__item--final .sdone__launch { margin-top: 20px; }
+.sdone__body { margin: 0; font-size: 16px; line-height: 20px; letter-spacing: -0.04em; font-weight: 500; color: #171717; }
+.sdone__list { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sdone__item { display: flex; align-items: center; gap: 4px; font-size: 16px; line-height: 28px; letter-spacing: -0.04em; color: rgba(23, 23, 23, 0.5); white-space: nowrap; transition: color 0.3s var(--ease-out); }
+.sdone__item.is-done { color: #171717; }
+.sdone__tick { width: 16px; height: 16px; margin: 2px; flex: none; }
+.sdone__state:not(.sr-only) { margin-left: 6px; color: rgba(23, 23, 23, 0.5); }
+
+/* City: the dropdown, and "Other"'s box under it (or alone, for a country with no list). */
+.scity { display: flex; flex-direction: column; gap: 10px; }
+.scity__other[hidden] { display: none; }
+.sfield .select__button:disabled { cursor: not-allowed; }
+.sfield .select__button:disabled .select__chev { opacity: 0.35; }
 
 /* Narrow screens: the sky and intro on top, the form below in the white. */
 @media (max-width: 900px) {
@@ -291,7 +300,4 @@ a.sform__submit { display: inline-flex; align-items: center; justify-content: ce
   .sotp__digit { height: 56px; }
   .steam__row { flex-wrap: wrap; border-radius: 32px; }
   .steam__btns { width: 100%; padding-left: 36px; }
-  .sdone__item:not(.sdone__item--final) { flex-direction: column; text-align: center; }
-  .sdone__title, .sdone__status { transform-origin: center; }
-  .sdone__tick { width: 48px; height: 48px; }
 }
