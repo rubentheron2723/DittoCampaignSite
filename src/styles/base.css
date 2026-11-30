@@ -457,6 +457,13 @@ body.menu-open .nav__cta { opacity: 0; pointer-events: none; }
   .nav__cta { padding: 0 16px; }
   .page-hero { min-height: 60svh; padding-top: calc(var(--nav-h) + 40px); }
 }
+/* The narrowest phones (320): the logo, "Book a demo" and the menu button only just fit, so the gaps between them and the
+   button's sides tighten (sizes unchanged); otherwise the menu button ran off the right edge. */
+@media (max-width: 360px) {
+  .nav { gap: 8px; }
+  .nav__actions { gap: 8px; }
+  .nav__cta { padding: 0 12px; }
+}
 @media (max-width: 760px) {
   /* The screen with the browser's controls showing (svh), not hidden (lvh): at the end of the page the footer then
      fits what's visible, and its logo at the top isn't cut off above the screen. */
