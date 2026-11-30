@@ -7,30 +7,22 @@ import { esc } from '../shared/mark';
 import { navLogoSvg } from '../shared/nav-logo';
 import { HERO_BUBBLES, initClouds, SKY_HERO } from '../shared/cta-clouds';
 import { gsap, q, qa } from '../animations/gsap';
+import { busy, checker, EMAIL, field } from './sign-in-fields';
+import { initRegister, layout, panelWidth, stepsHtml, trackerHtml } from './register';
 
 /**
  * Sign in (Figma 2385:1678, with the active and error states in 2385:1037 and 2385:862): the home hero's sky on the
  * left, fading to white under the form on the right. One screen, no nav or footer; the logo leads home.
  *
  * Three views share it, swapped in place and each with its own address: sign in (/sign-in), reset password
- * (/reset-password) and create account (/register). Sign in and register check their fields, then post to the app
- * (content/sign-in.ts). Reset password has no endpoint yet, so its steps (email, then code and new password, then
- * done) run on the page without sending anything.
+ * (/reset-password) and create account (/register). Sign in checks its fields, then posts to the app
+ * (content/sign-in.ts). Reset password and create account have no endpoints yet, so their steps run on the page
+ * without sending anything: reset's email, then code and new password, then done; create account's form, then the
+ * steps in register.ts (email code, business details, team, done).
  */
 type View = keyof typeof routes;
 const TITLES: Record<View, string> = { signin: 'Ditto | Sign in', reset: 'Ditto | Reset password', register: 'Ditto | Create account' };
 
-/** One labelled glass field; `show` adds the Show / Hide button for a password. */
-function field(id: string, name: string, label: string, placeholder: string, type: string, extra = '', show = false) {
-  return `<div class="sfield" data-field="${name}">
-    <label class="sfield__label" for="${id}">${esc(label)}</label>
-    <div class="sfield__box">
-      <input class="sfield__input" id="${id}" name="${name}" type="${type}" placeholder="${esc(placeholder)}" aria-describedby="${id}-error" ${extra} />
-      ${show ? `<button class="sfield__show" type="button" aria-controls="${id}" aria-pressed="false">${esc(form.password.show)}</button>` : ''}
-    </div>
-    <p class="sfield__error" id="${id}-error"></p>
-  </div>`;
-}
 const go = (view: View, label: string, cls = 'sform__link') => `<a class="${cls}" href="${routes[view]}" data-go="${view}">${esc(label)}</a>`;
 
 function render() {
@@ -97,7 +89,8 @@ function render() {
       </div>
 
       <div class="sview" data-view="register" hidden>
-        <form class="sform sform--long" id="register-form" method="post" action="${endpoints.register}" novalidate>
+        ${trackerHtml()}
+        <form class="sform sform--long" id="register-form" novalidate>
           <h2 class="sform__title" tabindex="-1">${esc(register.title)}</h2>
           <p class="sform__sub">${esc(register.subtitle)}</p>
           <div class="sform__pair">
@@ -118,87 +111,13 @@ function render() {
           <button class="sform__submit" type="submit">${esc(register.submit)}</button>
           <p class="sform__alt">${esc(register.haveAccount)} ${go('signin', register.signIn)}</p>
         </form>
+        ${stepsHtml()}
       </div>
     </div>
   </section>`;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/**
- * A form's checks: each field's own (a message when it's wrong, '' when right). A field is checked as you leave it
- * (once it has something in it), and from then on as you type; everything is checked on submit. A password and its
- * confirmation are checked together: the confirmation as soon as it's as long as the password, again whenever the
- * password changes, and "Passwords match" shows once they do. Returns whether it all passed (focusing the first field
- * that didn't).
- */
-function checker(el: HTMLElement, checks: Record<string, () => string>) {
-  const input = (name: string) => q<HTMLInputElement>(`[data-field="${name}"] .sfield__input`, el)!;
-  const names = Object.keys(checks);
-  const touched = new Set<string>();
-  const paired = names.includes('password') && names.includes('confirm');
-  const validate = (name: string) => {
-    const message = checks[name]();
-    const f = q(`[data-field="${name}"]`, el)!;
-    const ok = !message && name === 'confirm' && paired && input('confirm').value ? errors.match : '';
-    q('.sfield__error', f)!.textContent = message || ok;
-    f.classList.toggle('is-invalid', !!message);
-    f.classList.toggle('is-ok', !!ok);
-    input(name).setAttribute('aria-invalid', String(!!message));
-    return !message;
-  };
-  names.forEach((name) => {
-    const i = input(name);
-    i.addEventListener('blur', () => {
-      if (!i.value) return;
-      touched.add(name);
-      validate(name);
-    });
-    i.addEventListener('input', () => {
-      // The confirmation is checked once it's as long as the password (not a mismatch at every letter before that).
-      if (name === 'confirm' && paired && i.value.length >= input('password').value.length) touched.add(name);
-      if (touched.has(name)) validate(name);
-      // A changed password re-checks a confirmation already typed.
-      if (name === 'password' && paired && (touched.has('confirm') || input('confirm').value)) {
-        if (input('confirm').value.length >= i.value.length) touched.add('confirm');
-        if (touched.has('confirm')) validate('confirm');
-      }
-    });
-  });
-  return {
-    input,
-    all() {
-      names.forEach((name) => touched.add(name));
-      const bad = names.filter((name) => !validate(name));
-      if (bad.length) input(bad[0]).focus();
-      return !bad.length;
-    },
-    reset() {
-      touched.clear();
-      names.forEach((name) => {
-        const f = q(`[data-field="${name}"]`, el)!;
-        q('.sfield__error', f)!.textContent = '';
-        f.classList.remove('is-invalid', 'is-ok');
-        input(name).removeAttribute('aria-invalid');
-      });
-    },
-  };
-}
-
-/** A submit button's busy state, restored if the page comes back from the back/forward cache. */
-function busy(button: HTMLButtonElement, label: string) {
-  const was = button.textContent;
-  button.disabled = true;
-  button.textContent = label;
-  const restore = () => {
-    button.disabled = false;
-    button.textContent = was;
-  };
-  window.addEventListener('pageshow', (ev) => ev.persisted && restore(), { once: true });
-  return restore;
-}
-
-function initForms(animate: boolean) {
+function initForms(animate: boolean, onStart: (p: { first: string; last: string; email: string }) => void) {
   // Show / Hide on every password field.
   qa<HTMLButtonElement>('.sfield__show').forEach((show) => {
     const input = document.getElementById(show.getAttribute('aria-controls')!) as HTMLInputElement;
@@ -222,7 +141,7 @@ function initForms(animate: boolean) {
     busy(q<HTMLButtonElement>('.sform__submit', signin)!, form.submitting);
   });
 
-  // Register: posts to the app once every field is right and the passwords match.
+  // Register: once every field is right, the passwords match and the terms are agreed, on to the email code.
   const reg = q<HTMLFormElement>('#register-form')!;
   const regCheck = checker(reg, {
     firstName: () => (regCheck.input('firstName').value.trim() ? '' : errors.firstName),
@@ -248,8 +167,14 @@ function initForms(animate: boolean) {
     const fieldsOk = regCheck.all();
     const agreed = termsOk(true);
     if (fieldsOk && !agreed) terms.focus();
-    if (!fieldsOk || !agreed) return void e.preventDefault();
-    busy(q<HTMLButtonElement>('.sform__submit', reg)!, register.submitting);
+    e.preventDefault();
+    if (!fieldsOk || !agreed) return;
+    const restore = busy(q<HTMLButtonElement>('.sform__submit', reg)!, register.submitting);
+    gsap.delayedCall(animate ? 0.6 : 0, () => {
+      restore();
+      const v = (n: string) => regCheck.input(n).value.trim();
+      onStart({ first: v('firstName'), last: v('lastName'), email: v('email') });
+    });
   });
 
   // Reset password, on the page: email, then code and new password, then done.
@@ -309,7 +234,7 @@ function initForms(animate: boolean) {
 }
 
 /** The three views: swapped in place, each with its own address (and back / forward between them). */
-function initViews(animate: boolean, onLeaveReset: () => void) {
+function initViews(animate: boolean, onLeaveReset: () => void, onLeaveRegister: () => void) {
   const views = qa<HTMLElement>('.sview');
   const viewOf = (path: string): View => {
     const p = path.replace(/\.html$/, '').replace(/\/$/, '');
@@ -320,6 +245,7 @@ function initViews(animate: boolean, onLeaveReset: () => void) {
     const from = views.find((v) => v.dataset.view === current)!;
     const to = views.find((v) => v.dataset.view === view)!;
     if (current === 'reset' && view !== 'reset') onLeaveReset();
+    if (current === 'register' && view !== 'register') onLeaveRegister();
     current = view;
     document.title = TITLES[view];
     if (from !== to) {
@@ -365,8 +291,9 @@ function stackedFade() {
   const section = q('.signin')!.getBoundingClientRect();
   const h = section.height || 1;
   const lede = q('.signin__lede')!.getBoundingClientRect();
-  // The title of whichever form is showing (the others are hidden); the panel's top if none is laid out yet.
-  const title = qa<HTMLElement>('.signin__panel .sform__title').find((t) => t.offsetParent);
+  // The top of whichever form is showing (the others are hidden), or of create account's tracker above it; the panel's
+  // top if none is laid out yet.
+  const title = qa<HTMLElement>('.signin__panel :is(.sprog, .sform__title)').find((t) => t.offsetParent);
   const top = (title ?? q('.signin__panel')!).getBoundingClientRect().top;
   const to = (top - section.top - 8) / h;
   const from = Math.min((lede.bottom - section.top + 4) / h, to - 0.02);
@@ -377,23 +304,47 @@ boot({
   page: 'signin',
   render,
   init: ({ reduce, revealed }) => {
-    initClouds(q('.signin')!, q<HTMLCanvasElement>('.signin__sky')!, 'signin--sky', reduce, SKY_HERO, {
+    const section = q('.signin')!;
+    /**
+     * The sky's white fade. Side by side: Figma's, clear at 18.7% across to #FEFEFE at 54.4%, its end moving with the
+     * white panel's edge as create account's later steps grow it (and a little shorter, as in Figma 2477:6891), over
+     * the whole screen at the end. Stacked: top to bottom (stackedFade), all white at the end.
+     */
+    const fadeNow = () => {
+      if (narrow.matches) {
+        const f = stackedFade();
+        const k = layout.full;
+        return { from: f.from + (-0.3 - f.from) * k, to: f.to * (1 - k), axis: 'y' as const };
+      }
+      const vw = section.clientWidth || 1;
+      const { narrowW, w } = panelWidth(vw);
+      const to = 0.54444 - (w - narrowW) / vw;
+      return { from: to - (0.35729 - 0.05729 * layout.wide), to, axis: 'x' as const };
+    };
+    const clouds = initClouds(section, q<HTMLCanvasElement>('.signin__sky')!, 'signin--sky', reduce, SKY_HERO, {
       // Figma runs Moving blobs over the whole frame at full strength, after the sky's white fade.
       bubbles: { params: HERO_BUBBLES, intensity: 1 },
-      // Figma's fade: clear at 18.7% across to #FEFEFE at 54.4%; on narrow screens, top to bottom instead.
-      fade: () => (narrow.matches ? stackedFade() : { from: 0.18715, to: 0.54444, axis: 'x' }),
+      fade: fadeNow,
     });
     // The CSS copy of the fade (shown until the sky's first frame) follows the same stops.
     const cssFade = q<HTMLElement>('.signin__fade')!;
     const syncCssFade = () => {
-      if (!narrow.matches) return void (cssFade.style.background = '');
-      const { from, to } = stackedFade();
-      cssFade.style.background = `linear-gradient(180deg, transparent ${(from * 100).toFixed(2)}%, var(--color-bg-join) ${(to * 100).toFixed(2)}%)`;
+      if (!narrow.matches && !layout.wide && !layout.full) return void (cssFade.style.background = '');
+      const { from, to, axis } = fadeNow();
+      cssFade.style.background = `linear-gradient(${axis === 'x' ? 90 : 180}deg, transparent ${(from * 100).toFixed(2)}%, var(--color-bg-join) ${(to * 100).toFixed(2)}%)`;
     };
     syncCssFade();
-    new ResizeObserver(syncCssFade).observe(q('.signin')!);
-    const resetReset = initForms(!reduce);
-    initViews(!reduce, resetReset);
+    new ResizeObserver(syncCssFade).observe(section);
+    const registerFlow = initRegister({
+      animate: !reduce,
+      stacked: () => narrow.matches,
+      onLayout: () => {
+        syncCssFade();
+        clouds?.redraw();
+      },
+    });
+    const resetReset = initForms(!reduce, (p) => registerFlow.start(p));
+    initViews(!reduce, resetReset, () => registerFlow.reset());
     if (reduce) return;
 
     const intro = qa('.signin__logo, .signin__headline span, .signin__lede');

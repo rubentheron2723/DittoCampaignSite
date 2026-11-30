@@ -4,7 +4,7 @@ body[data-page='signin'] .nav { display: none; }
 
 .signin {
   --signin-gutter: clamp(20px, 5.556vw, 80px);
-  position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) min(657px, 45.625vw);
+  position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel, min(657px, 45.625vw));
   align-items: center; overflow: clip;
   /* Until the sky's first frame: its own blues. */
   background: linear-gradient(180deg, #1e6ef3, #00b0ff);
@@ -118,15 +118,152 @@ a.sform__submit { display: inline-flex; align-items: center; justify-content: ce
 .sform__ghost:hover { filter: brightness(0.97); }
 .sform__ghost:focus-visible { outline: 2px solid #1e6ef3; outline-offset: 3px; }
 
+/* ---------- Create account's later steps (pages/register.ts) ---------- */
+/* The white grows (--panel, set as it animates): the left side's words shrink to "Almost there." (Figma 2477:6891). */
+.signin__intro { min-width: 0; }
+.signin--compact .signin__intro { gap: 32px; }
+.signin--compact .signin__headline { font-size: clamp(32px, calc(32px + 8 * (100vw - 375px) / 1065), 40px); }
+.signin--compact .signin__lede { white-space: pre-line; font-size: 16px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 400; }
+.signin--done .signin__intro { visibility: hidden; }
+
+.sview[data-view='register'] { display: flex; flex-direction: column; gap: 48px; }
+/* The tracker: four steps in a row, a ring each, ticked in Ditto Blue as they're finished. */
+.sprog { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+.sprog[hidden] { display: none; }
+.sprog__item { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; line-height: 20px; letter-spacing: -0.04em; color: #171717; white-space: nowrap; }
+.sprog__icon { width: 16px; height: 16px; flex: none; }
+.tick { color: currentColor; transition: color 0.3s var(--ease-out); }
+.tick__ring, .tick__mark { stroke: currentColor; }
+.tick__mark { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.is-done > .tick, .tick.is-done { color: #1e6ef3; }
+.tick.is-done .tick__mark { stroke-dashoffset: 0; }
+
+/* Steps two on: 48/52 titles (Figma), the long forms 24 apart. */
+.sform--step .sform__title { font-size: clamp(34px, calc(34px + 14 * (100vw - 375px) / 1065), 48px); line-height: 1.083; }
+.sform--wide { gap: 24px; }
+.sform--wide .sform__sub { margin-top: -8px; }
+.sform__group { margin: 16px 0 0; font-size: clamp(20px, calc(20px + 4 * (100vw - 375px) / 1065), 24px); line-height: 1.167; letter-spacing: -0.04em; font-weight: 500; color: #0f141d; }
+.sform__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.sform__actions--split { justify-content: space-between; margin-top: 16px; }
+.sform__alt--start { text-align: left; }
+.sfield__input:disabled { cursor: not-allowed; }
+
+/* The blue button off until its form is ready: grey (23 at 20%), and turning on its gradient fades in over 0.4 s
+   with its glow (Figma 2477:7020's keyframes). */
+.sform__submit--gate {
+  position: relative; isolation: isolate; overflow: hidden; background: rgba(23, 23, 23, 0.2);
+  transition: box-shadow 0.4s cubic-bezier(0.5, 0, 0.5, 1), filter 0.2s;
+}
+.sform__submit--gate::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: linear-gradient(-82deg, #1e6ef3 0.875%, #00b0ff 100%); transition: opacity 0.4s cubic-bezier(1, 0, 0.5, 1);
+}
+.sform__submit--gate:is(:disabled, .is-off):not(.is-busy) { filter: none; cursor: not-allowed; box-shadow: 0 8px 50px rgba(30, 110, 243, 0); }
+.sform__submit--gate:is(:disabled, .is-off):not(.is-busy)::before { opacity: 0; }
+.sform__submit--gate.is-off { pointer-events: none; }
+
+/* The email code: "Code expires in" at 50%, six glass pills, the button below. */
+.sform__masked { font-weight: 600; overflow-wrap: anywhere; }
+.sotp__timer { margin: 0; font-size: clamp(16px, calc(16px + 4 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; color: rgba(23, 23, 23, 0.5); font-variant-numeric: tabular-nums; }
+.sotp__timer.is-expired { color: #fa5a02; }
+.sotp { display: flex; gap: 10px; }
+.sotp__digit {
+  flex: 1 1 0; width: 0; min-width: 0; height: 68px; padding: 0; border: 1px solid transparent; border-radius: 999px; outline: none;
+  background: linear-gradient(-89.6deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 101.64%); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  font: inherit; font-size: clamp(20px, calc(20px + 4 * (100vw - 375px) / 1065), 24px); font-weight: 500; text-align: center; color: #171717; caret-color: #1e6ef3;
+  transition: border-color 0.25s var(--ease-out);
+}
+.sotp__digit:focus { border-color: #1e6ef3; }
+.sotp.is-invalid .sotp__digit { border-color: #fa5a02; }
+
+/* The country dropdown, dressed as the other fields (shared/select.ts; its list as on Contact). */
+.sfield .select__button {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 68px; padding: 0 20px; border: 1px solid transparent; border-radius: 999px;
+  background: linear-gradient(-87.3deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 101.64%); box-shadow: 0 8px 100px rgba(0, 0, 0, 0.1);
+  font: inherit; font-size: clamp(16px, calc(16px + 4 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; color: #171717; text-align: left; cursor: pointer;
+  transition: border-color 0.25s var(--ease-out);
+}
+.sfield .select__button:focus-visible, .sfield .select.is-open .select__button { border-color: #1e6ef3; outline: none; }
+.sfield.is-invalid .select__button { border-color: #fa5a02; }
+.select { position: relative; width: 100%; }
+.select__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.select__value.is-placeholder { color: var(--color-placeholder); }
+.select__chev { flex: none; color: #171717; transition: transform 0.3s var(--ease-out); }
+.select.is-open .select__chev { transform: rotate(180deg); }
+.select__list {
+  position: absolute; z-index: 20; top: calc(100% + 8px); left: 0; right: 0; margin: 0; list-style: none;
+  display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; border-radius: 36px; outline: none;
+  max-height: min(420px, 50vh); overflow-y: auto; overscroll-behavior: contain;
+  background: linear-gradient(-89.64deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 101.71%), #fff; box-shadow: 0 8px 100px rgba(0, 0, 0, 0.1);
+}
+.select__list[hidden] { display: none; }
+.select__option {
+  flex: none; display: flex; align-items: center; min-height: 56px; padding: 0 20px; border-radius: 999px; cursor: pointer;
+  font-size: clamp(16px, calc(16px + 4 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; color: #171717;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.select__option:hover { background: rgba(179, 179, 179, 0.1); }
+.select__option.is-selected { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px #1e6ef3, 0 8px 20px rgba(0, 0, 0, 0.05); }
+.select.is-kbd .select__option.is-active { box-shadow: inset 0 0 0 7px rgba(30, 110, 243, 0.2); }
+.select.is-kbd .select__option.is-active.is-selected { box-shadow: inset 0 0 0 1px #1e6ef3, inset 0 0 0 7px rgba(30, 110, 243, 0.2); }
+/* An open list stays above the fields after it. */
+.sfield:has(.select.is-open, .select.is-closing) { position: relative; z-index: 30; }
+
+/* Invite your team: "Skip this step" top right, the "+ User" button beside the email, the people added below. */
+.sform__skip {
+  align-self: flex-end; padding: 0; border: 0; background: none; cursor: pointer; font: inherit;
+  font-size: clamp(16px, calc(16px + 4 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; color: rgba(23, 23, 23, 0.6);
+  text-decoration: underline; text-underline-position: from-font;
+}
+.sform__skip:hover { color: #171717; }
+.sform__skip:focus-visible { outline: 2px solid #1e6ef3; outline-offset: 3px; border-radius: 4px; }
+.sform__add { width: 100%; }
+.steam { display: flex; flex-direction: column; gap: 12px; }
+.steam[hidden] { display: none; }
+.steam .sform__group { margin: 8px 0 0; }
+.steam__note { margin: 0 0 8px; font-size: clamp(16px, calc(16px + 4 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; color: #0f141d; }
+.steam__list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.steam__row {
+  display: flex; align-items: center; gap: 12px; min-height: 84px; padding: 14px 24px 14px 20px; border-radius: 42px; overflow: hidden;
+  background: linear-gradient(-87.3deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0) 101.64%); box-shadow: 0 8px 60px rgba(0, 0, 0, 0.08);
+}
+.steam__tick { width: 24px; height: 24px; flex: none; }
+.steam__who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.steam__name { font-size: clamp(17px, calc(17px + 3 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; color: #171717; }
+.steam__email { font-size: 13px; line-height: 16px; letter-spacing: -0.02em; color: rgba(23, 23, 23, 0.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.steam__btns { display: flex; gap: 12px; flex: none; }
+.steam__btn { padding: 4px 2px; border: 0; background: none; cursor: pointer; font: inherit; font-size: clamp(16px, calc(16px + 4 * (100vw - 375px) / 1065), 20px); line-height: 1.2; letter-spacing: -0.04em; color: #171717; transition: color 0.2s; }
+.steam__btn:hover { color: #1e6ef3; }
+.steam__btn:focus-visible { outline: 2px solid #1e6ef3; outline-offset: 2px; border-radius: 4px; }
+
+/* Done (Figma 2478:8226): all white; each finished step in turn, centred, then the way in. */
+.sdone { display: grid; place-items: center; width: 100%; min-height: calc(100svh - 160px); }
+.sdone[hidden] { display: none; }
+.sdone__steps { display: grid; margin: 0; padding: 0; list-style: none; }
+.sdone__item { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 16px; text-align: left; }
+.sdone__icon { display: flex; padding: 2px; }
+.sdone__tick { width: 64px; height: 64px; }
+.sdone__text { display: flex; flex-direction: column; gap: 12px; }
+.sdone__title, .sdone__heading { margin: 0; font-size: clamp(34px, calc(34px + 14 * (100vw - 375px) / 1065), 48px); line-height: 1.083; letter-spacing: -0.04em; font-weight: 700; color: #0f141d; display: block; }
+.sdone__title, .sdone__status { transform-origin: left center; }
+.sdone__status, .sdone__body { margin: 0; font-size: clamp(18px, calc(18px + 6 * (100vw - 375px) / 1065), 24px); line-height: 1.167; letter-spacing: -0.04em; font-weight: 500; color: #0f141d; }
+.sdone__item--final { flex-direction: column; gap: 20px; text-align: center; max-width: 760px; }
+.sdone__heading:focus { outline: none; }
+.sdone__item--final .sdone__launch { margin-top: 20px; }
+
 /* Narrow screens: the sky and intro on top, the form below in the white. */
 @media (max-width: 900px) {
-  .signin { grid-template-columns: 1fr; align-items: stretch; }
+  .signin { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .signin__fade { background: linear-gradient(180deg, rgba(254, 254, 254, 0) 26%, #fefefe 46%); }
   .signin__intro { padding: 72px var(--signin-gutter) 48px; gap: 28px; }
   .signin__panel { padding: 48px var(--signin-gutter) 72px; }
   .sform { gap: 28px; }
   .sform--long { gap: 20px; }
   .sform__pair { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .sview[data-view='register'] { gap: 32px; }
+  .signin--done .signin__intro { display: none; }
+  .signin--done .signin__panel { min-height: 100svh; }
+  .sdone { min-height: calc(100svh - 120px); }
   .sform__actions { flex-direction: column-reverse; align-items: stretch; }
   .sform__actions .sform__submit, .sform__ghost { width: 100%; }
 }
@@ -135,4 +272,17 @@ a.sform__submit { display: inline-flex; align-items: center; justify-content: ce
 @media (pointer: coarse) {
   .sfield__show, .sform__forgot, .sform__link { position: relative; }
   .sfield__show::after, .sform__forgot::after, .sform__link::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; translate: 0 -50%; }
+}
+
+/* Phones: the long forms' pairs stack, the code's pills tighten, a person's Edit / Remove sit under their name. */
+@media (max-width: 640px) {
+  .sform__grid { grid-template-columns: minmax(0, 1fr); }
+  .sfield--action > .sfield__label { display: none; }
+  .sotp { gap: 6px; }
+  .sotp__digit { height: 56px; }
+  .steam__row { flex-wrap: wrap; border-radius: 32px; }
+  .steam__btns { width: 100%; padding-left: 36px; }
+  .sdone__item:not(.sdone__item--final) { flex-direction: column; text-align: center; }
+  .sdone__title, .sdone__status { transform-origin: center; }
+  .sdone__tick { width: 48px; height: 48px; }
 }
