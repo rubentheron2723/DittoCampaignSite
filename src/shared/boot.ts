@@ -6,7 +6,7 @@ import { hideCurtain } from './curtain';
 import { hideIntro, playCloudIntro } from './intro';
 import { initFooterBlobs, type BlobParams } from './footer-blobs';
 import { initBlobBackdrop } from './blob-backdrop';
-import { applySavedMode, currentMode, initModeToggle, onModeChange } from './colour-mode';
+import { applySavedMode, initModeToggle, onModeChange } from './colour-mode';
 import { HERO_BUBBLES, initCtaClouds } from './cta-clouds';
 import { initFooterWave } from './wave';
 import { initTypePreview } from './type-overrides';
@@ -281,11 +281,10 @@ function initNavTheme(animate: boolean) {
   // Declared before creating triggers: one can fire onToggle immediately (e.g. reloading mid-page).
   let triggers: ScrollTrigger[] = [];
   let fades: ScrollTrigger[] = [];
-  // Dark mode: the hero's foot fades into the page's #171717, so once the nav is over that fade it takes the section
-  // look (clear glass) rather than the hero's white "Book a demo", which otherwise sat over the dark fade until the next
-  // section arrived. Light mode keeps the hero look there.
-  const sync = () =>
-    nav.classList.toggle('nav--on-light', triggers.some((t) => t.isActive) || (currentMode() === 'dark' && fades.some((t) => t.isActive)));
+  // The hero's foot fades into the page (#FEFEFE, or #171717 in dark mode), so once the nav is over that fade it takes
+  // the section look rather than the hero's: in light mode the white logo and menu button otherwise sat on the white
+  // fade (all but invisible) until the next section arrived; in dark mode the white "Book a demo" sat over the dark one.
+  const sync = () => nav.classList.toggle('nav--on-light', triggers.some((t) => t.isActive) || fades.some((t) => t.isActive));
   triggers = lightSections.map((s) => ScrollTrigger.create({ trigger: s, start: 'top 40px', end: 'bottom 40px', onToggle: sync }));
   const hero = q('main > [data-theme="dark"]:first-child');
   if (hero) fades = [ScrollTrigger.create({ trigger: hero, start: () => `bottom-=${hero.offsetHeight * 0.2} 40px`, end: 'bottom 40px', invalidateOnRefresh: true, onToggle: sync })];

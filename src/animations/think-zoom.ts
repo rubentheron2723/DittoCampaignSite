@@ -3,7 +3,7 @@ import { onModeChange } from '../shared/colour-mode';
 import { bezier, capKernel, compile, FULL_VERT, kernel, LENS_FRAG } from '../shared/intro';
 import { createTeamScene, type TeamScene } from './team-logo';
 import { sdfField } from './sdf';
-import { underCover } from '../shared/cover';
+import { coverGone, underCover } from '../shared/cover';
 import { loadCanvasFont } from '../shared/canvas-font';
 
 /**
@@ -655,6 +655,8 @@ export function initThinkZoom(
   let flight: gsap.core.Tween | null = null;
   let captured = false;
   let st: ScrollTrigger | null = null;
+  /** Whether the entry cover has gone (until then the page is still being placed: see the trigger below). */
+  let settled = false;
   /*
    * One swipe (or wheel spin) is one step, and the next swipe counts as soon as it starts: no need to wait for the
    * page to go quiet. A trackpad keeps sending wheel events for a second or so after the fingers lift (inertia), as
@@ -1059,14 +1061,27 @@ export function initThinkZoom(
       // them, it was measured last, so they all missed its screen of pinned scroll and the nav turned white over the
       // stage's last screen.
       refreshPriority: 1,
-      onEnter: () => capture(0),
-      onEnterBack: () => capture(steps),
+      // Only once the entry cover has gone, and only when the page comes to rest on the section. Under the cover the
+      // page is still being placed (a link to a #section further down, such as Home's "See every feature" to
+      // #features, jumps there again as the pinned sections take their length, passing through here on the way), and
+      // a jump that carries the page past the section passes its start too: both must carry on to where they were
+      // going rather than be caught here.
+      onEnter: (self) => settled && self.scroll() <= self.end && capture(0),
+      onEnterBack: (self) => settled && self.scroll() >= self.start && capture(steps),
       onRefresh: () => {
         if (scene && team) fitTeam(team);
         restyle();
       },
     });
     ScrollTrigger.refresh();
+    // The cover gone and the page placed: if it came to rest on the section (a link to it, or the browser putting
+    // back where you were), the section takes the scroll from there.
+    coverGone().then(() => {
+      settled = true;
+      if (!st || captured) return;
+      const y = st.scroll();
+      if (y >= st.start && y <= st.end) capture(0);
+    });
     // Light or dark mode: the statements are drawn from their CSS colours, so draw them again in the new ones.
     onModeChange(restyle);
   });
