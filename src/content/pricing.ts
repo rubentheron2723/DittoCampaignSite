@@ -15,11 +15,11 @@ export type Tier = {
 export const ANNUAL_MULTIPLIER = 0.85;
 
 export const hero = {
-  titleOne: 'Recruitment software',
-  titleTwo: 'pricing for growing teams.',
-  subtitle: 'Simple pricing per recruiter. Every plan includes the full platform.',
+  titleOne: 'One licence.',
+  titleTwo: 'Everything included.',
+  subtitle: 'Pay per recruiter. The bigger your team, the less each licence costs.',
   cta: 'See your price ↓',
-  body: 'The more recruiters you have, the less each licence costs. Add or remove recruiters at any time, and pay monthly or annually.',
+  body: 'Start with one recruiter, add more as you grow, and only pay for the seats you use.',
 };
 
 export const tiers: Tier[] = [
