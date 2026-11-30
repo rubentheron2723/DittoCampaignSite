@@ -37,6 +37,7 @@ function render() {
       <a class="signin__logo" href="/" aria-label="Ditto home">${navLogoSvg()}</a>
       <h1 class="signin__headline"><span>${esc(intro.titleOne)}</span><span>${esc(intro.titleTwo)}</span></h1>
       <p class="signin__lede">${esc(intro.body)}</p>
+      ${trackerHtml()}
     </div>
 
     <div class="signin__panel">
@@ -89,7 +90,6 @@ function render() {
       </div>
 
       <div class="sview" data-view="register" hidden>
-        ${trackerHtml()}
         <form class="sform sform--long" id="register-form" novalidate>
           <h2 class="sform__title" tabindex="-1">${esc(register.title)}</h2>
           <p class="sform__sub">${esc(register.subtitle)}</p>
@@ -290,10 +290,11 @@ const narrow = window.matchMedia('(max-width: 900px)');
 function stackedFade() {
   const section = q('.signin')!.getBoundingClientRect();
   const h = section.height || 1;
-  const lede = q('.signin__lede')!.getBoundingClientRect();
-  // The top of whichever form is showing (the others are hidden), or of create account's tracker above it; the panel's
-  // top if none is laid out yet.
-  const title = qa<HTMLElement>('.signin__panel :is(.sprog, .sform__title)').find((t) => t.offsetParent);
+  // The intro's last line: create account's tracker under the words once it shows, else the words.
+  const tracker = q<HTMLElement>('.signin__intro .sprog');
+  const lede = (tracker && !tracker.hidden ? tracker : q('.signin__lede')!).getBoundingClientRect();
+  // The title of whichever form is showing (the others are hidden); the panel's top if none is laid out yet.
+  const title = qa<HTMLElement>('.signin__panel .sform__title').find((t) => t.offsetParent);
   const top = (title ?? q('.signin__panel')!).getBoundingClientRect().top;
   const to = (top - section.top - 8) / h;
   const from = Math.min((lede.bottom - section.top + 4) / h, to - 0.02);

@@ -132,10 +132,15 @@ a.sform__submit { display: inline-flex; align-items: center; justify-content: ce
 /* (Only while shown: a plain .sview[data-view] rule would outrank .sview[hidden] above and show it on sign in.) */
 .sview[data-view='register']:not([hidden]) { display: flex; flex-direction: column; gap: 48px; }
 /* The tracker: four steps in a row, a ring each, ticked in Ditto Blue as they're finished. */
-.sprog { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
+/* On the left, under the words, on the sky: the steps one under another in white, the ones to come at 75%, the one
+   you're on in full. */
+.sprog { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .sprog[hidden] { display: none; }
-.sprog__item { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; line-height: 20px; letter-spacing: -0.04em; color: #171717; white-space: nowrap; }
-.sprog__icon { width: 16px; height: 16px; flex: none; }
+.sprog__item { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 20px; letter-spacing: -0.04em; color: rgba(254, 254, 254, 0.75); white-space: nowrap; transition: color 0.3s var(--ease-out); }
+.sprog__item:is(.is-done, [aria-current='step']) { color: #fefefe; }
+.sprog__item[aria-current='step'] { font-weight: 500; }
+.sprog__icon { width: 18px; height: 18px; flex: none; }
+.sprog__item.is-done > .tick { color: #fefefe; }
 .tick { color: currentColor; transition: color 0.3s var(--ease-out); }
 .tick__ring, .tick__mark { stroke: currentColor; }
 .tick__mark { stroke-dasharray: 1; stroke-dashoffset: 1; }
