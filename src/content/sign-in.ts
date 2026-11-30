@@ -103,8 +103,8 @@ export const business = {
   compliance: 'Compliance and Finance',
   registration: { label: 'Business Registration Number', placeholder: 'Optional' },
   tax: { label: 'Business Tax Number', placeholder: 'Optional' },
-  financeName: { label: 'Finance Contact Person', placeholder: 'Jane Doe' },
-  financeEmail: { label: 'Finance Contact Email', placeholder: 'jane@acme.com' },
+  financeName: { label: 'Finance Contact Person', placeholder: 'Optional' },
+  financeEmail: { label: 'Finance Contact Email', placeholder: 'Optional' },
   back: 'Back',
   submit: 'Confirm',
 };
@@ -148,7 +148,6 @@ export const errors = {
   website: 'Enter your business website (like www.acme.com)',
   country: 'Choose your country',
   city: 'Enter your city',
-  financeName: 'Enter who handles your billing',
   duplicate: 'This person is already on the list',
   otp: 'Enter the 6-digit code from the email',
   password: 'Password is too short - must be at least 8 chars.',

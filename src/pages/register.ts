@@ -108,8 +108,8 @@ export function stepsHtml() {
     <div class="sform__grid">
       ${field('biz-reg', 'registration', business.registration.label, business.registration.placeholder, 'text', 'autocomplete="off"')}
       ${field('biz-tax', 'tax', business.tax.label, business.tax.placeholder, 'text', 'autocomplete="off"')}
-      ${field('biz-finance-name', 'financeName', business.financeName.label, business.financeName.placeholder, 'text', 'autocomplete="name" required')}
-      ${field('biz-finance-email', 'financeEmail', business.financeEmail.label, business.financeEmail.placeholder, 'email', 'inputmode="email" autocomplete="email" required')}
+      ${field('biz-finance-name', 'financeName', business.financeName.label, business.financeName.placeholder, 'text', 'autocomplete="off"')}
+      ${field('biz-finance-email', 'financeEmail', business.financeEmail.label, business.financeEmail.placeholder, 'email', 'inputmode="email" autocomplete="off"')}
     </div>
     <div class="sform__actions sform__actions--split">
       <button type="button" class="sform__ghost" data-back>${esc(business.back)}</button>
@@ -487,10 +487,13 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
     website: () => (/^(https?:\/\/)?[^\s./]+(\.[^\s./]+)+(\/\S*)?$/i.test(bizCheck.input('website').value.trim()) ? '' : errors.website),
     country: () => (bizCheck.input('country').value ? '' : errors.country),
     city: () => (city.value.trim() ? '' : errors.city),
-    financeName: () => (bizCheck.input('financeName').value.trim() ? '' : errors.financeName),
-    financeEmail: () => (EMAIL.test(bizCheck.input('financeEmail').value.trim()) ? '' : errors.email),
+    // Optional: checked only once something's typed.
+    financeEmail: () => {
+      const v = bizCheck.input('financeEmail').value.trim();
+      return !v || EMAIL.test(v) ? '' : errors.email;
+    },
   });
-  const required = ['businessName', 'website', 'country', 'city', 'financeName', 'financeEmail'];
+  const required = ['businessName', 'website', 'country', 'city'];
   const syncBiz = () => (bizSubmit.disabled = !required.every((n) => bizCheck.input(n).value.trim()));
   biz.addEventListener('input', syncBiz);
   biz.addEventListener('change', syncBiz);
@@ -681,11 +684,6 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
     start(p: { first: string; last: string; email: string }) {
       person = p;
       q('#otp-to')!.textContent = masked(p.email);
-      // Billing contact starts as the person signing up (theirs to change).
-      const fn = bizCheck.input('financeName');
-      const fe = bizCheck.input('financeEmail');
-      if (!fn.value) fn.value = `${p.first} ${p.last}`;
-      if (!fe.value) fe.value = p.email;
       startTimer(true);
       goTo('otp');
     },
