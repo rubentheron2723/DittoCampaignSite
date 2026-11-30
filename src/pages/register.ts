@@ -517,6 +517,9 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
     }
   };
   cityHost.addEventListener('change', (e) => {
+    // Only the dropdown's choice: the typing box fires its own change as you leave it, which isn't a choice (taking it
+    // for one hid the box, and with it everything under City).
+    if (!(e.target as Element).matches('.select__input')) return;
     const picked = (e.target as HTMLInputElement).value;
     const box = q<HTMLElement>('.scity__other', cityHost);
     const typed = q<HTMLInputElement>('.scity__input', cityHost);
