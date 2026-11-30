@@ -4,7 +4,10 @@ body[data-page='signin'] .nav { display: none; }
 
 .signin {
   --signin-gutter: clamp(20px, 5.556vw, 80px);
-  position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel, min(657px, 45.625vw));
+  /* Past 1440 wide, the intro and the form move in from the edges by a fifth of the extra (96px each at 1920); the
+     panel widens by as much, so the form keeps its width. (register.ts's panelWidth matches.) */
+  --signin-inset: max(0px, (100vw - 1440px) / 5);
+  position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel, calc(min(657px, 45.625vw) + var(--signin-inset)));
   align-items: center; overflow: clip;
   /* Until the sky's first frame: its own blues. */
   background: linear-gradient(180deg, #1e6ef3, #00b0ff);
@@ -17,7 +20,7 @@ body[data-page='signin'] .nav { display: none; }
 .signin--sky .signin__fade { opacity: 0; }
 
 /* Left: logo, 64/68 bold headline and 24/28 medium line, in white, 40 apart. */
-.signin__intro { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 40px; max-width: 608px; padding: 0 24px 0 var(--signin-gutter); color: #fefefe; }
+.signin__intro { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 40px; max-width: calc(608px + var(--signin-inset)); padding: 0 24px 0 calc(var(--signin-gutter) + var(--signin-inset)); color: #fefefe; }
 .signin__logo { display: block; padding: 8px; margin: -8px; }
 .signin__logo .nav-logo { width: 156px; height: auto; }
 .signin__headline { margin: 0; font-size: clamp(40px, calc(40px + 24 * (100vw - 375px) / 1065), 64px); line-height: 1.0625; letter-spacing: -0.04em; font-weight: 700; }
@@ -26,7 +29,7 @@ body[data-page='signin'] .nav { display: none; }
 
 /* Right: the white panel, the form centred in it, 40 apart. */
 /* No fill of its own: the sky's white shows through, with the bubbles moving over it as in Figma. */
-.signin__panel { position: relative; z-index: 1; align-self: stretch; display: flex; align-items: center; padding: 80px var(--signin-gutter); }
+.signin__panel { position: relative; z-index: 1; align-self: stretch; display: flex; align-items: center; padding: 80px calc(var(--signin-gutter) + var(--signin-inset)) 80px var(--signin-gutter); }
 .sform { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 40px; color: #171717; }
 .sform__title { margin: 0; font-size: clamp(40px, calc(40px + 24 * (100vw - 375px) / 1065), 64px); line-height: 1.0625; letter-spacing: -0.04em; font-weight: 700; color: #0f141d; }
 .sform__sub { margin: 0; font-size: clamp(18px, calc(18px + 6 * (100vw - 375px) / 1065), 24px); line-height: 1.167; letter-spacing: -0.04em; font-weight: 500; color: #0f141d; }

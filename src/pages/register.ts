@@ -31,8 +31,10 @@ export const layout = { wide: 0, full: 0 };
  * (960 of 1440, at most 1040) when wide, the whole screen when done.
  */
 export function panelWidth(vw: number) {
-  const narrowW = Math.min(657, vw * 0.45625);
-  const wideW = Math.max(narrowW, Math.min((vw * 2) / 3, 1040));
+  // Past 1440 wide, everything sits in from the edges by a fifth of the extra (sign-in.css's --signin-inset).
+  const inset = Math.max(0, (vw - 1440) / 5);
+  const narrowW = Math.min(657, vw * 0.45625) + inset;
+  const wideW = Math.max(narrowW, Math.min((vw * 2) / 3, 1040) + inset);
   const w = narrowW + (wideW - narrowW) * layout.wide;
   return { narrowW, w: w + (vw - w) * layout.full };
 }
