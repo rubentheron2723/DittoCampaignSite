@@ -105,6 +105,12 @@ svg { display: block; }
 .page-hero__actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
 .page-hero__mark { position: absolute; right: -4%; top: 50%; width: clamp(320px, 40vw, 680px); transform: translateY(-50%); opacity: 0.08; pointer-events: none; }
 
+/* A gradient fills the box from its outer edge. By default it's sized inside the border and repeats under it, so
+   behind a 1px transparent border its far end showed as a thin line down the near edge (seen in dark mode, where
+   the glass's white end shows on the dark). !important because each piece's own `background` shorthand (dark mode's
+   too) would put it back; nothing else sets it. */
+:is(.btn, .lcard, .sfield__box, .sotp__digit, .sfield .select__button) { background-origin: border-box !important; }
+
 /* Buttons */
 .btn {
   font-size: var(--t-button-size); line-height: var(--t-button-lh); letter-spacing: var(--t-button-ls); font-weight: var(--t-button-wt);
