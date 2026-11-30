@@ -564,8 +564,8 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
   /* ---------- Invite your team ---------- */
   const teamForm = forms.team as HTMLFormElement;
   const teamCheck = checker(teamForm, {
-    firstName: () => (teamCheck.input('firstName').value.trim() ? '' : errors.firstName),
-    lastName: () => (teamCheck.input('lastName').value.trim() ? '' : errors.lastName),
+    firstName: () => (teamCheck.input('firstName').value.trim() ? '' : errors.theirFirstName),
+    lastName: () => (teamCheck.input('lastName').value.trim() ? '' : errors.theirLastName),
     email: () => (EMAIL.test(teamCheck.input('email').value.trim()) ? '' : errors.email),
   });
   const addButton = q<HTMLButtonElement>('.sform__add', teamForm)!;

@@ -153,6 +153,9 @@ export const errors = {
   password: 'Password is too short - must be at least 8 chars.',
   firstName: 'Enter your name',
   lastName: 'Enter your surname',
+  /** Invite your team: the person being added, not you. */
+  theirFirstName: 'Enter their first name',
+  theirLastName: 'Enter their last name',
   confirm: 'Passwords don’t match',
   match: 'Passwords match',
   code: 'Enter the 6-digit code from the email',
