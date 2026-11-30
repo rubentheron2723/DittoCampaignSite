@@ -1,7 +1,8 @@
 import { almost, business, done, errors, intro, otp, steps, team } from '../content/sign-in';
 import { appUrl } from '../content/shared';
+import { citiesOf } from '../content/cities';
+import { navLogoSvg } from '../shared/nav-logo';
 import { esc } from '../shared/mark';
-import { bezier } from '../shared/intro';
 import { initSelects, selectHtml, type Option } from '../shared/select';
 import { gsap, q, qa } from '../animations/gsap';
 import { busy, checker, EMAIL, field, say } from './sign-in-fields';
@@ -102,7 +103,12 @@ export function stepsHtml() {
       ${field('biz-name', 'businessName', business.name.label, business.name.placeholder, 'text', 'autocomplete="organization" required')}
       ${field('biz-website', 'website', business.website.label, business.website.placeholder, 'text', 'inputmode="url" autocomplete="url" required')}
       ${country}
-      ${field('biz-city', 'city', business.city.label, business.city.placeholder, 'text', 'autocomplete="address-level2" required disabled')}
+      <div class="sfield" data-field="city">
+        <span class="sfield__label" id="biz-city-label">${esc(business.city.label)}</span>
+        <input type="hidden" class="sfield__input" id="biz-city" name="city" aria-describedby="biz-city-error" />
+        <div class="scity"></div>
+        <p class="sfield__error" id="biz-city-error"></p>
+      </div>
     </div>
     <h3 class="sform__group">${esc(business.compliance)}</h3>
     <div class="sform__grid">
@@ -140,28 +146,21 @@ export function stepsHtml() {
   </form>`;
 
   const doneHtml = `<div class="sdone" id="register-done" hidden>
-    <ol class="sdone__steps">
-      ${done.steps
-        .map(
-          (s) => `<li class="sdone__item">
-            <span class="sdone__icon">${tick('sdone__tick is-done')}</span>
-            <span class="sdone__text"><span class="sdone__title">${esc(s.title)}</span><span class="sdone__status">${esc(s.status)}</span></span>
-          </li>`,
-        )
-        .join('')}
-      <li class="sdone__item sdone__item--final">
+    <div class="sdone__inner">
+      <span class="sdone__logo">${navLogoSvg()}</span>
+      <div class="sdone__text">
         <h2 class="sdone__heading" tabindex="-1">${esc(done.title)}</h2>
         <p class="sdone__body">${esc(done.body)}</p>
-        <a class="sform__submit sform__submit--gate sdone__launch" href="${appUrl}">${esc(done.launch)}</a>
-      </li>
-    </ol>
+      </div>
+      <ul class="sdone__list" aria-label="${esc(steps.label)}">
+        ${steps.items.map((s) => `<li class="sdone__item">${tick('sdone__tick')}<span>${esc(s)}</span><span class="sdone__state sr-only"></span></li>`).join('')}
+      </ul>
+      <a class="sform__submit sform__submit--gate sdone__launch" href="${appUrl}">${esc(done.launch)}</a>
+    </div>
   </div>`;
 
   return otpHtml + businessHtml + teamHtml + doneHtml;
 }
-
-/** Figma's ease for the steps' fades and the done flight (cubic-bezier(1, 0, 0.39, 1)). */
-const FLY = bezier(1, 0, 0.39, 1);
 
 type Opts = {
   animate: boolean;
@@ -209,6 +208,24 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
     el.id === 'register-done' ? [] : qa(':scope > :not(.sform__grid, [hidden]), :scope > .sform__grid > *', el);
 
   /* ---------- Tracker ---------- */
+  /** Ticks (or unticks) one step: on, its check draws in after a little pop, `delay` s from now. */
+  const drawTick = (li: HTMLElement, on: boolean, play: boolean, delay = 0) => {
+    const mark = q('.tick__mark', li)!;
+    const svg = q('.tick', li)!;
+    if (!play || !animate) {
+      li.classList.toggle('is-done', on);
+      gsap.set(mark, { strokeDashoffset: on ? 0 : 1 });
+      return;
+    }
+    if (!on) {
+      li.classList.remove('is-done');
+      gsap.to(mark, { strokeDashoffset: 1, duration: 0.25, ease: 'power2.in' });
+      return;
+    }
+    gsap.delayedCall(delay, () => li.classList.add('is-done'));
+    gsap.fromTo(svg, { scale: 0.55 }, { scale: 1, duration: 0.7, ease: 'back.out(2.6)', delay, clearProps: 'transform' });
+    gsap.fromTo(mark, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out', delay: delay + 0.12 });
+  };
   const trackItems = qa<HTMLLIElement>('.sprog__item', tracker);
   /** Ticks the first `n` steps; newly ticked ones draw in turn, `stagger` apart. */
   const setTicks = (n: number, play: boolean) => {
@@ -216,26 +233,11 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
     trackItems.forEach((li, i) => {
       const on = i < n;
       const was = li.classList.contains('is-done');
-      const mark = q('.tick__mark', li)!;
-      const svg = q('.tick', li)!;
       q('.sprog__state', li)!.textContent = on ? ` (${done.steps[i].status})` : '';
       if (i === n) li.setAttribute('aria-current', 'step');
       else li.removeAttribute('aria-current');
       if (on === was && play) return;
-      if (!play || !animate) {
-        li.classList.toggle('is-done', on);
-        gsap.set(mark, { strokeDashoffset: on ? 0 : 1 });
-        return;
-      }
-      if (!on) {
-        li.classList.remove('is-done');
-        gsap.to(mark, { strokeDashoffset: 1, duration: 0.25, ease: 'power2.in' });
-        return;
-      }
-      const delay = k++ * 0.14;
-      gsap.delayedCall(delay, () => li.classList.add('is-done'));
-      gsap.fromTo(svg, { scale: 0.55 }, { scale: 1, duration: 0.7, ease: 'back.out(2.6)', delay });
-      gsap.fromTo(mark, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out', delay: delay + 0.12 });
+      drawTick(li, on, play, on ? k++ * 0.14 : 0);
     });
   };
 
@@ -481,7 +483,58 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
   const biz = forms.business as HTMLFormElement;
   initSelects(biz, animate);
   const bizSubmit = q<HTMLButtonElement>('button[type="submit"]', biz)!;
+  /*
+   * City: a dropdown of the chosen country's cities (content/cities.ts) ending in "Other", which opens a box to type
+   * one in; a country with no list gets the box straight away; none chosen, a disabled dropdown. Rebuilt whenever the
+   * country changes. Whatever's chosen or typed lands in #biz-city, which the checks read.
+   */
   const city = q<HTMLInputElement>('#biz-city')!;
+  const cityHost = q('.scity', biz)!;
+  const OTHER = '__other';
+  const otherBox = (shown: boolean) =>
+    `<div class="sfield__box scity__other"${shown ? '' : ' hidden'}><input class="sfield__input scity__input" type="text" placeholder="${esc(business.city.otherPlaceholder)}" autocomplete="address-level2" aria-labelledby="biz-city-label" aria-describedby="biz-city-error" /></div>`;
+  const setCity = (v: string) => {
+    if (city.value === v) return;
+    city.value = v;
+    city.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  const renderCity = (code = '') => {
+    const names = code ? citiesOf(code) : [];
+    if (code && !names.length) cityHost.innerHTML = otherBox(true);
+    else {
+      const options = names.map((n) => ({ value: n, label: n }));
+      if (code) options.push({ value: OTHER, label: business.city.other });
+      cityHost.innerHTML =
+        selectHtml('citySelect', options, { labelledBy: 'biz-city-label', placeholder: code ? business.city.choose : business.city.placeholder }) +
+        (code ? otherBox(false) : '');
+      if (!code) q<HTMLButtonElement>('.select__button', cityHost)!.disabled = true;
+      else initSelects(cityHost, animate);
+    }
+    // Cleared quietly (no "Choose your city" the moment a country is picked); Confirm updates.
+    if (city.value) {
+      city.value = '';
+      syncBiz();
+    }
+  };
+  cityHost.addEventListener('change', (e) => {
+    const picked = (e.target as HTMLInputElement).value;
+    const box = q<HTMLElement>('.scity__other', cityHost);
+    const typed = q<HTMLInputElement>('.scity__input', cityHost);
+    if (!box || !typed) return void setCity(picked);
+    const other = picked === OTHER;
+    if (box.hidden === other) {
+      box.hidden = !other;
+      if (other) {
+        if (animate) gsap.fromTo(box, { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', clearProps: 'transform,opacity,visibility' });
+        typed.focus();
+      }
+    }
+    setCity(other ? typed.value.trim() : picked);
+  });
+  cityHost.addEventListener('input', (e) => {
+    if ((e.target as Element).matches('.scity__input')) setCity((e.target as HTMLInputElement).value.trim());
+  });
+  renderCity();
   const bizCheck = checker(biz, {
     businessName: () => (bizCheck.input('businessName').value.trim() ? '' : errors.businessName),
     website: () => (/^(https?:\/\/)?[^\s./]+(\.[^\s./]+)+(\/\S*)?$/i.test(bizCheck.input('website').value.trim()) ? '' : errors.website),
@@ -497,11 +550,8 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
   const syncBiz = () => (bizSubmit.disabled = !required.every((n) => bizCheck.input(n).value.trim()));
   biz.addEventListener('input', syncBiz);
   biz.addEventListener('change', syncBiz);
-  // The city opens once a country is chosen.
-  bizCheck.input('country').addEventListener('change', () => {
-    city.disabled = false;
-    city.placeholder = business.city.ready;
-  });
+  // The city's choices follow the country.
+  bizCheck.input('country').addEventListener('change', () => renderCity(bizCheck.input('country').value));
   q('[data-back]', biz)!.addEventListener('click', () => goTo('otp', true));
   biz.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -611,39 +661,41 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
   /* ---------- Done ---------- */
   const doneEl = forms.done;
   const doneItems = qa<HTMLElement>('.sdone__item', doneEl);
+  const doneHead = qa<HTMLElement>('.sdone__logo, .sdone__heading, .sdone__body', doneEl);
   const launch = q<HTMLElement>('.sdone__launch', doneEl)!;
   let doneTl: gsap.core.Timeline | null = null;
   /**
-   * Figma's timings (5.6 s): each finished step fades in over 0.4 s, holds 0.4 s and leaves over 0.4 s, the next one
-   * arriving as it goes; the last line comes in at 4.8 s and stays. Each one rises out of the depth (from 0.82) and
-   * leaves the way About's statements do, swelling past the camera and turning as it fades, its tick, title and status
-   * each swelling at their own rate so they part like layers.
+   * Figma 2482:2: the logo, "Everything has been configured." and its line fade in, then the four steps (unticked),
+   * then each is ticked off in turn, first to last, and last the button rises and turns on (its grey-to-blue fade).
+   * A skipped team step says so beside it.
    */
   function playDone() {
-    const status = q('.sdone__status', doneItems[3])!;
-    status.textContent = people.length ? done.steps[3].status : done.skipped;
-    const last = doneItems.length - 1;
+    const skipped = !people.length;
+    doneItems.forEach((li, i) => {
+      const state = q('.sdone__state', li)!;
+      const skip = i === 3 && skipped;
+      state.textContent = skip ? done.skipped : `(${done.steps[i].status})`;
+      state.className = skip ? 'sdone__state' : 'sdone__state sr-only';
+    });
+    doneTl?.kill();
     if (!animate) {
-      doneItems.forEach((it, k) => gsap.set(it, { autoAlpha: k === last ? 1 : 0 }));
+      doneItems.forEach((li) => drawTick(li, true, false));
       return;
     }
-    doneTl?.kill();
-    gsap.set(doneItems, { autoAlpha: 0 });
+    doneItems.forEach((li) => drawTick(li, false, false));
     launch.classList.add('is-off');
-    doneTl = gsap.timeline({ delay: 0.75 });
-    doneItems.forEach((it, k) => {
-      const t = k * 1.2;
-      doneTl!.fromTo(it, { autoAlpha: 0, scale: 0.82, rotation: 0 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: FLY }, t);
-      if (k === last) return;
-      const [icon, title, state] = ['.sdone__icon', '.sdone__title', '.sdone__status'].map((s) => q(s, it)!);
-      doneTl!
-        .to(it, { scale: 3.4, rotation: -8, autoAlpha: 0, duration: 0.4, ease: FLY }, t + 0.8)
-        .fromTo(icon, { scale: 1 }, { scale: 1.9, duration: 0.4, ease: FLY, immediateRender: false }, t + 0.8)
-        .fromTo(title, { scale: 1, x: 0 }, { scale: 1.25, x: 24, duration: 0.4, ease: FLY, immediateRender: false }, t + 0.8)
-        .fromTo(state, { scale: 1, y: 0 }, { scale: 0.85, y: 18, duration: 0.4, ease: FLY, immediateRender: false }, t + 0.8);
-    });
-    // Then the button turns on (its grey-to-blue fade).
-    doneTl.add(() => launch.classList.remove('is-off'), last * 1.2 + 0.5);
+    gsap.set([...doneHead, ...doneItems, launch], { autoAlpha: 0, y: 16 });
+    const tickFrom = 1.05;
+    const gap = 0.38;
+    const end = tickFrom + doneItems.length * gap;
+    doneTl = gsap
+      .timeline({ delay: 0.75, defaults: { ease: 'expo.out', duration: 0.9 } })
+      .to(doneHead, { autoAlpha: 1, y: 0, stagger: 0.08, clearProps: 'transform,opacity,visibility' }, 0)
+      .to(doneItems, { autoAlpha: 1, y: 0, stagger: 0.06, clearProps: 'transform,opacity,visibility' }, 0.4);
+    doneItems.forEach((li, i) => doneTl!.add(() => drawTick(li, true, true), tickFrom + i * gap));
+    doneTl
+      .to(launch, { autoAlpha: 1, y: 0, clearProps: 'transform,opacity,visibility' }, end + 0.05)
+      .add(() => launch.classList.remove('is-off'), end + 0.3);
   }
 
   /** Back to the first form, cleared (on leaving create account, so it starts afresh next time). */
@@ -661,8 +713,8 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
     people.length = 0;
     list.innerHTML = '';
     roster.hidden = true;
-    city.disabled = true;
-    city.placeholder = business.city.placeholder;
+    city.value = '';
+    renderCity();
     addButton.textContent = team.add;
     syncBiz();
     syncTeam();
@@ -670,7 +722,7 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
     otpBox.classList.remove('is-invalid');
     tracker.hidden = true;
     setTicks(0, false);
-    gsap.set([tracker, logo, headline, lede, doneItems], { clearProps: 'transform,opacity,visibility' });
+    gsap.set([tracker, logo, headline, lede, ...doneHead, ...doneItems, launch], { clearProps: 'transform,opacity,visibility' });
     Object.assign(layout, { wide: 0, full: 0 });
     applyLayout();
     holdWidth(null);

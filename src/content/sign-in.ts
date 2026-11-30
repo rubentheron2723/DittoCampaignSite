@@ -99,7 +99,7 @@ export const business = {
   name: { label: 'Business Name', placeholder: 'Acme Recruitment' },
   website: { label: 'Business Website', placeholder: 'www.acme.com' },
   country: { label: 'Country', placeholder: 'Select country' },
-  city: { label: 'City', placeholder: 'Select country first', ready: 'Cape Town' },
+  city: { label: 'City', placeholder: 'Select country first', choose: 'Select city', other: 'Other', otherPlaceholder: 'Type your city' },
   compliance: 'Compliance and Finance',
   registration: { label: 'Business Registration Number', placeholder: 'Optional' },
   tax: { label: 'Business Tax Number', placeholder: 'Optional' },
@@ -127,7 +127,7 @@ export const team = {
   submit: 'Finish',
 };
 
-/** The end: each step ticked off in turn, then the way in. */
+/** The end (Figma 2482:2): the words, each step ticked off in turn, then the way in. */
 export const done = {
   steps: [
     { title: 'Account details', status: 'Completed' },
@@ -147,7 +147,7 @@ export const errors = {
   businessName: 'Enter your business name',
   website: 'Enter your business website (like www.acme.com)',
   country: 'Choose your country',
-  city: 'Enter your city',
+  city: 'Choose your city',
   duplicate: 'This person is already on the list',
   otp: 'Enter the 6-digit code from the email',
   password: 'Password is too short - must be at least 8 chars.',

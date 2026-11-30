@@ -134,7 +134,8 @@
 [data-mode='dark'] .scheck__box { background: linear-gradient(-89.6deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 101.64%); box-shadow: 0 4px 25px var(--color-glow); }
 [data-mode='dark'] :is(.sfield__show, .sform__ghost) { background: linear-gradient(-81deg, rgba(255, 255, 255, 0.1) 0.28%, rgba(255, 255, 255, 0.02) 100%); color: var(--color-text); }
 /* Create account's later steps (register.ts). */
-[data-mode='dark'] :is(.sform__group, .sotp__digit, .steam__name, .steam__btn, .steam__note, .sdone__title, .sdone__heading, .sdone__status, .sdone__body) { color: var(--color-text); }
+[data-mode='dark'] :is(.sform__group, .sotp__digit, .steam__name, .steam__btn, .steam__note, .sdone__heading, .sdone__body, .sdone__logo, .sdone__item.is-done) { color: var(--color-text); }
+[data-mode='dark'] .sdone__item:not(.is-done), [data-mode='dark'] .sdone__state:not(.sr-only) { color: var(--color-text-muted); }
 [data-mode='dark'] :is(.sotp__timer:not(.is-expired), .steam__email, .sform__skip) { color: var(--color-text-muted); }
 [data-mode='dark'] .sform__skip:hover { color: var(--color-text); }
 [data-mode='dark'] :is(.sotp__digit, .steam__row, .sfield .select__button) { background: linear-gradient(-87.3deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 101.64%); box-shadow: 0 8px 100px var(--color-glow); }
