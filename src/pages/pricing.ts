@@ -1,7 +1,7 @@
 import '../styles/base.css';
 import '../styles/pricing.css';
 
-import { ANNUAL_MULTIPLIER, calculator, guarantees, hero, nextSteps, tierForUsers, tiers, type Currency } from '../content/pricing';
+import { calculator, guarantees, hero, nextSteps, tierForUsers, tiers, type Currency } from '../content/pricing';
 import { HERO_BUBBLES, initClouds, SKY_HERO } from '../shared/cta-clouds';
 import { initBlobBackdrop } from '../shared/blob-backdrop';
 import { boot } from '../shared/boot';
@@ -147,10 +147,8 @@ function initCalculator(animate: boolean) {
   const taxes = qa('.quote__tax', quote);
 
   const sym = () => (currency === 'ZAR' ? 'R' : '$');
-  /** Cents only where there are any (R949, R806.65, R67,758.60). */
-  const hasCents = (n: number) => Math.round(n * 100) % 100 !== 0;
-  const money = (n: number, decimals = false) =>
-    `${sym()}${n.toLocaleString('en-US', { minimumFractionDigits: decimals ? 2 : 0, maximumFractionDigits: decimals ? 2 : 0 })}`;
+  /** Every price is whole (the rates are), so never cents: R8,590, $5,760. */
+  const money = (n: number) => `${sym()}${Math.round(n).toLocaleString('en-US')}`;
   const dur = animate ? 0.7 : 0;
 
   let rateRoll: gsap.core.Tween | undefined;
@@ -158,12 +156,12 @@ function initCalculator(animate: boolean) {
   /** `instant`: set the figures at once (while dragging) instead of rolling them. */
   function update(instant = false) {
     const tier = tierForUsers(users);
-    const monthlyRate = tier.rates ? tier.rates[currency] : 0;
-    // In cents, so the totals carry the rate's cents exactly (no floating-point drift).
-    const cents = (n: number) => Math.round(n * 100) / 100;
-    const rate = cents(period === 'annual' ? monthlyRate * ANNUAL_MULTIPLIER : monthlyRate);
-    const total = cents(rate * users * (period === 'annual' ? 12 : 1));
-    const saving = cents(monthlyRate * users * 12 - rate * users * 12);
+    // The stored rates, as they are (content/pricing.ts): annual is its own price list, not worked out from monthly.
+    const rates = tier.rates?.[currency];
+    const monthlyRate = rates?.monthly ?? 0;
+    const rate = period === 'annual' ? (rates?.annual ?? 0) : monthlyRate;
+    const total = rate * users * (period === 'annual' ? 12 : 1);
+    const saving = (monthlyRate - (rates?.annual ?? 0)) * users * 12;
 
     sliderValue.textContent = String(users);
     knob.setAttribute('aria-valuenow', String(users));
@@ -177,7 +175,7 @@ function initCalculator(animate: boolean) {
     el.per.textContent = calculator.perLicense;
     taxes.forEach((t) => (t.textContent = tax));
     // One note under the price check: the Enterprise line, or what annual billing saves.
-    const note = !tier.rates ? calculator.enterprise : period === 'annual' && saving > 0 ? calculator.saving(money(saving, hasCents(saving))) : '';
+    const note = !tier.rates ? calculator.enterprise : period === 'annual' && saving > 0 ? calculator.saving(money(saving)) : '';
     if (note) el.note.textContent = note;
     quote.classList.toggle('quote--note', !!note);
     quote.classList.toggle('quote--custom', !tier.rates);
@@ -188,8 +186,8 @@ function initCalculator(animate: boolean) {
     rateRoll?.kill();
     totalRoll?.kill();
     if (tier.rates) {
-      rateRoll = rollNumber(el.rate, rate, (n) => money(n, hasCents(rate)), instant ? 0 : dur);
-      totalRoll = rollNumber(el.total, total, (n) => money(n, hasCents(total)), instant ? 0 : dur);
+      rateRoll = rollNumber(el.rate, rate, money, instant ? 0 : dur);
+      totalRoll = rollNumber(el.total, total, money, instant ? 0 : dur);
     } else {
       el.rate.textContent = 'Custom';
       el.total.textContent = 'Let’s talk';

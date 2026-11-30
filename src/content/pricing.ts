@@ -1,5 +1,9 @@
 /**
- * Pricing copy, from brief v2.2 section 3.6, set into the existing sections. Prices and maths unchanged.
+ * Pricing copy, from brief v2.2 section 3.6, set into the existing sections.
+ *
+ * Rates are per recruiter, per month, excl. VAT / taxes, in whole currency units. Each tier stores its monthly AND
+ * its annual rate (no multiplier): annual pricing is a fixed price list, set so a bigger team never pays less in total
+ * than a smaller one at a tier boundary (the old rates made 10 recruiters cheaper than 9, and 25 cheaper than 23-24).
  */
 export type Currency = 'ZAR' | 'USD';
 
@@ -9,10 +13,8 @@ export type Tier = {
   description: string;
   min: number;
   max: number;
-  rates: { ZAR: number; USD: number } | null;
+  rates: Record<Currency, { monthly: number; annual: number }> | null;
 };
-
-export const ANNUAL_MULTIPLIER = 0.85;
 
 export const hero = {
   titleOne: 'One licence.',
@@ -29,7 +31,7 @@ export const tiers: Tier[] = [
     description: 'For small teams getting serious about structured hiring.',
     min: 1,
     max: 9,
-    rates: { ZAR: 949, USD: 63 },
+    rates: { ZAR: { monthly: 949, annual: 807 }, USD: { monthly: 63, annual: 53 } },
   },
   {
     label: 'Growth',
@@ -37,7 +39,7 @@ export const tiers: Tier[] = [
     description: 'Built for recruiters adding momentum and scaling fast.',
     min: 10,
     max: 24,
-    rates: { ZAR: 849, USD: 56 },
+    rates: { ZAR: { monthly: 859, annual: 730 }, USD: { monthly: 57, annual: 48 } },
   },
   {
     label: 'Scale',
@@ -45,7 +47,7 @@ export const tiers: Tier[] = [
     description: 'For established teams running high-volume hiring at scale.',
     min: 25,
     max: 49,
-    rates: { ZAR: 749, USD: 49 },
+    rates: { ZAR: { monthly: 829, annual: 705 }, USD: { monthly: 55, annual: 47 } },
   },
   {
     label: 'Enterprise',
@@ -62,7 +64,7 @@ export const tierForUsers = (users: number) => tiers.find((t) => users >= t.min 
 export const calculator = {
   titleOne: 'Work out',
   titleTwo: 'your price.',
-  description: 'Priced per recruiter licence, per month. Every plan includes the full Ditto platform. Only the number of licences changes.',
+  description: 'Priced per recruiter licence, per month.',
   sliderLabel: 'How many recruiters?',
   includes: 'We do not limit features or usage by licence count. You always get the full suite. No modules, no paid add-ons.',
   enterprise: 'Custom pricing for 50 or more recruiters.',
