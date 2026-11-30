@@ -7,7 +7,7 @@ import { esc } from '../shared/mark';
 import { navLogoSvg } from '../shared/nav-logo';
 import { HERO_BUBBLES, initClouds, SKY_HERO } from '../shared/cta-clouds';
 import { gsap, q, qa } from '../animations/gsap';
-import { busy, checker, EMAIL, field } from './sign-in-fields';
+import { busy, checker, EMAIL, field, say } from './sign-in-fields';
 import { initRegister, layout, panelWidth, stepsHtml, trackerHtml } from './register';
 
 /**
@@ -156,7 +156,7 @@ function initForms(animate: boolean, onStart: (p: { first: string; last: string;
   const termsOk = (show: boolean) => {
     const ok = terms.checked;
     if (show || ok) {
-      q('.sfield__error', termsBox)!.textContent = ok ? '' : errors.terms;
+      say(q('.sfield__error', termsBox)!, ok ? '' : errors.terms);
       termsBox.classList.toggle('is-invalid', !ok);
       terms.setAttribute('aria-invalid', String(!ok));
     }
