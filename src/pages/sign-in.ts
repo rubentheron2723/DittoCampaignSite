@@ -293,8 +293,9 @@ function stackedFade() {
   // The intro's last line: create account's tracker under the words once it shows, else the words.
   const tracker = q<HTMLElement>('.signin__intro .sprog');
   const lede = (tracker && !tracker.hidden ? tracker : q('.signin__lede')!).getBoundingClientRect();
-  // The title of whichever form is showing (the others are hidden); the panel's top if none is laid out yet.
-  const title = qa<HTMLElement>('.signin__panel .sform__title').find((t) => t.offsetParent);
+  // The top of whichever form is showing (the others are hidden): its title, or the team step's "Skip this step" above
+  // it; the panel's top if none is laid out yet.
+  const title = qa<HTMLElement>('.signin__panel :is(.sform__skip, .sform__title)').find((t) => t.offsetParent);
   const top = (title ?? q('.signin__panel')!).getBoundingClientRect().top;
   const to = (top - section.top - 8) / h;
   const from = Math.min((lede.bottom - section.top + 4) / h, to - 0.02);
