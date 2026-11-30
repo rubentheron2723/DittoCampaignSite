@@ -422,6 +422,8 @@ export type Clouds = {
   setPart: (amount: number) => void;
   /** Recolours the sky (light and dark mode share the clouds' shape) and, with bubbles, switches their settings. */
   setLook: (params: CloudParams, bubbles?: BlobParams) => void;
+  /** Draws a frame now (when the loop isn't running), e.g. after the fade's stops have moved. */
+  redraw: () => void;
 };
 export type SkyOptions = {
   /** Run the Moving blobs effect over the sky ("bubbles"); intensity < 1 makes them subtler than Figma. */
@@ -664,6 +666,9 @@ export function initClouds(
       gl.uniform3fv(loc('uSky1'), next.sky[1].color);
       gl.uniform2f(loc('uSkyP'), next.sky[0].at, next.sky[1].at);
       if (bubbleParams) bubbles?.setParams(bubbleParams);
+      if (!raf) render(performance.now());
+    },
+    redraw() {
       if (!raf) render(performance.now());
     },
   };
