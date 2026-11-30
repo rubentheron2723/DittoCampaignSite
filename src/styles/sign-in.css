@@ -126,7 +126,8 @@ a.sform__submit { display: inline-flex; align-items: center; justify-content: ce
 .signin--compact .signin__lede { white-space: pre-line; font-size: 16px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 400; }
 .signin--done .signin__intro { visibility: hidden; }
 
-.sview[data-view='register'] { display: flex; flex-direction: column; gap: 48px; }
+/* (Only while shown: a plain .sview[data-view] rule would outrank .sview[hidden] above and show it on sign in.) */
+.sview[data-view='register']:not([hidden]) { display: flex; flex-direction: column; gap: 48px; }
 /* The tracker: four steps in a row, a ring each, ticked in Ditto Blue as they're finished. */
 .sprog { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
 .sprog[hidden] { display: none; }
