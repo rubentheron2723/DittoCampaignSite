@@ -485,7 +485,7 @@ export function initRegister({ animate, stacked, onLayout }: Opts) {
   const bizSubmit = q<HTMLButtonElement>('button[type="submit"]', biz)!;
   /*
    * City: a dropdown of the chosen country's cities (content/cities.ts) ending in "Other", which opens a box to type
-   * one in; a country with no list gets the box straight away; none chosen, a disabled dropdown. Rebuilt whenever the
+   * one in (a country with no list would get the box straight away); none chosen, a disabled dropdown. Rebuilt whenever the
    * country changes. Whatever's chosen or typed lands in #biz-city, which the checks read.
    */
   const city = q<HTMLInputElement>('#biz-city')!;
