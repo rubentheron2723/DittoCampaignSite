@@ -199,6 +199,9 @@
   .calc__pick { flex: none; min-width: 0; }
   .lcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .lcard { width: auto; }
+  /* (The grid's cards can be narrower than "25 to 49 recruiters", on small phones and tablets: the range wraps rather than
+     running out of its card.) */
+  .lcard span { white-space: normal; }
   .calc__pick .slider { margin-top: 64px; }
   .quote { align-items: flex-start; text-align: left; }
   .quote__rate { justify-items: start; }
@@ -208,6 +211,7 @@
 }
 @media (max-width: 720px) {
   .lcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .lcard { padding-inline: 16px; }
   .gseg { padding: 10px 12px; }
   .gseg button { padding: 8px 14px; }
   .calc > .calc__cta { align-self: stretch; }
