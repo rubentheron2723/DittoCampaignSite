@@ -214,6 +214,14 @@ function initForms(animate: boolean, onStart: (p: { first: string; last: string;
       step(verify, done);
     });
   });
+  // "Forgot Password?" brings the email already typed on Sign in (so it isn't typed twice), unless one's already here.
+  // (On the window, capturing: the view switch takes the link's click at the document and stops it there.)
+  window.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('#signin-form .sform__forgot')) return;
+    const typed = q<HTMLInputElement>('#signin-email')!.value.trim();
+    const mine = requestCheck.input('email');
+    if (typed && !mine.value) mine.value = typed;
+  }, true);
   const resent = q('#reset-resent')!;
   q('#reset-resend')!.addEventListener('click', () => {
     resent.textContent = reset.verify.resent;
