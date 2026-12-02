@@ -94,7 +94,7 @@ function render() {
           <p class="quote__tier"><span id="q-tier">${esc(tiers[0].label)}</span> <em id="q-range">${esc(tiers[0].rangeLabel)}</em></p>
           <div class="quote__rate"><p class="quote__figure"><strong id="q-rate">R949</strong><small class="quote__tax">${esc(calculator.tax.ZAR)}</small></p><span id="q-per">${esc(calculator.perLicense)}</span></div>
           <div class="quote__totals">
-            <div class="quote__total"><p class="quote__figure"><strong id="q-total">R949</strong><small class="quote__tax">${esc(calculator.tax.ZAR)}</small></p><span id="q-period">${esc(calculator.monthlyTotal)}</span></div>
+            <div class="quote__total"><p class="quote__figure"><strong id="q-total">R949.00</strong><small class="quote__tax">${esc(calculator.tax.ZAR)}</small></p><span id="q-period">${esc(calculator.monthlyTotal)}</span></div>
             <div class="quote__total"><strong id="q-users">1</strong><span id="q-users-label">Recruiter</span></div>
           </div>
           <p class="quote__note" id="q-note" aria-live="polite"></p>
@@ -147,8 +147,10 @@ function initCalculator(animate: boolean) {
   const taxes = qa('.quote__tax', quote);
 
   const sym = () => (currency === 'ZAR' ? 'R' : '$');
-  /** Every price is whole (the rates are), so never cents: R8,590, $5,760. */
+  /** Every price is whole (the rates are): the rates and the saving show none, R949. */
   const money = (n: number) => `${sym()}${Math.round(n).toLocaleString('en-US')}`;
+  /** The total, with its cents as an invoice would: R8,590.00, $5,760.00. */
+  const cents = (n: number) => `${sym()}${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const dur = animate ? 0.7 : 0;
 
   let rateRoll: gsap.core.Tween | undefined;
@@ -187,7 +189,8 @@ function initCalculator(animate: boolean) {
     totalRoll?.kill();
     if (tier.rates) {
       rateRoll = rollNumber(el.rate, rate, money, instant ? 0 : dur);
-      totalRoll = rollNumber(el.total, total, money, instant ? 0 : dur);
+      // (Rolled in whole numbers, so the cents don't flicker on the way, then landed with them.)
+      totalRoll = rollNumber(el.total, total, (n) => cents(Math.round(n)), instant ? 0 : dur);
     } else {
       el.rate.textContent = 'Custom';
       el.total.textContent = 'Let’s talk';
